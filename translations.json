@@ -112,16 +112,16 @@
         "jp_income_tax_title": "4. 算日本所得稅與復興特別所得稅",
         "jp_income_tax_intro": "所得稅本稅用官方速算表，復興特別所得稅再用本稅乘上 2.1%。",
         "jp_resident_title": "5. 算東京住民税",
-        "jp_resident_intro": "住民税有自己的基礎控除與配偶控除，先算住民税課稅所得，再算所得割、調整控除與均等割/森林環境稅。",
+        "jp_resident_intro": "住民稅有自己的基礎控除與配偶控除。減免後的所得割由都民稅與區民稅按 4 比 6 分攤，再加上均等割與森林環境稅。",
         "jp_net_title": "6. 合計日本扣除與稅後收入",
         "jp_net_intro": "把所得稅、住民税、健康保險、厚生年金與雇用保險加總，再從總收入扣掉。"
       },
       "notes": {
         "tw_health_base": "依健保 115 年 1 月 1 日起投保金額分級表，由月收入向上取級距；本模型假設為受僱加保者，且只計算本人保費。",
         "tw_labor_base": "依勞保投保薪資分級表，由月收入向上取級距；部分工時低於最低工資時仍使用低薪級距，不直接免繳。",
-        "jp_salary_deduction": "依國稅廳給与所得控除表。",
+        "jp_salary_deduction": "年薪未滿 660 萬日圓時，依令和 7 年分所得稅法別表第五換算。",
         "jp_income_adjustment": "有未滿 23 歲扶養親屬。",
-        "jp_health_base": "使用東京協會健保標準報酬月額，不含介護保險。",
+        "jp_health_base": "採東京協會健保標準報酬月額，不含介護保險。每月代扣保費的尾數在 0.5 日圓以下捨去，超過才進位。",
         "jp_pension_base": "使用厚生年金標準報酬月額。",
         "jp_health_pension_not_covered": "月收入低於 88,000 日圓時，本簡化模型視為未達短時間勞工健康保險/厚生年金適用門檻；2026 年 10 月後此賃金要件預定撤廢。",
         "jp_basic_deduction": "依國稅廳 2026 可用基礎控除表。",
@@ -130,7 +130,8 @@
         "spouse_no_income": "假設配偶無收入。",
         "jp_resident_exempt": "低於住民税非課稅門檻。",
         "jp_resident_levy_relief": "所得割不超過門檻以上的所得。",
-        "jp_resident_per_capita": "住民税均等割 4,000 日圓 + 森林環境稅 1,000 日圓。"
+        "jp_resident_per_capita": "住民税均等割 4,000 日圓 + 森林環境稅 1,000 日圓。",
+        "jp_resident_rounding": "都民稅與區民稅分別捨去未滿 100 日圓的尾數。"
       },
       "gross_income": "總收入",
       "taxable_income": "課稅所得",
@@ -167,7 +168,8 @@
       "jp_resident_income_levy": "住民稅所得割",
       "jp_resident_adjustment": "住民稅調整控除",
       "jp_resident_per_capita": "住民稅均等割與森林環境稅",
-      "jp_resident_levy_relief": "所得割非課稅限額減免"
+      "jp_resident_levy_relief": "所得割非課稅限額減免",
+      "jp_resident_rounding": "所得割捨去的尾數"
     },
     "brackets": {
       "range": "級距",
@@ -340,16 +342,16 @@
         "jp_income_tax_title": "4. 日本の所得税と復興特別所得税を計算",
         "jp_income_tax_intro": "所得税本税は公式の速算表で計算し、復興特別所得税は本税の 2.1% です。",
         "jp_resident_title": "5. 東京都の住民税を計算",
-        "jp_resident_intro": "住民税は所得税とは異なる基礎控除・配偶者控除を使い、課税所得、所得割、調整控除、均等割・森林環境税を順に計算します。",
+        "jp_resident_intro": "住民税には独自の基礎控除と配偶者控除があります。減額後の所得割を都民税と区民税に4対6で分け、均等割と森林環境税を加えます。",
         "jp_net_title": "6. 日本の控除合計と手取りを計算",
         "jp_net_intro": "所得税、住民税、健康保険、厚生年金、雇用保険を合算し、総収入から差し引きます。"
       },
       "notes": {
         "tw_health_base": "115年1月1日以降の健康保険投保金額等級表に基づき、月収から上位等級を選びます。本モデルは雇用者として加入している前提で、本人分のみ計算します。",
         "tw_labor_base": "労工保険投保薪資等級表に基づき、月収から上位等級を選びます。部分工時で最低賃金未満の場合も低所得等級を使い、単純に免除とはしません。",
-        "jp_salary_deduction": "国税庁の給与所得控除表に基づきます。",
+        "jp_salary_deduction": "年収660万円未満の場合は令和7年分の所得税法別表第五に基づきます。",
         "jp_income_adjustment": "23歳未満の扶養親族あり。",
-        "jp_health_base": "東京都の協会けんぽ標準報酬月額を使用し、介護保険は含めません。",
+        "jp_health_base": "協会けんぽ東京支部の標準報酬月額を使用し、介護保険は含めません。毎月の給与から控除する保険料の端数は50銭以下を切り捨て、50銭を超える場合は切り上げます。",
         "jp_pension_base": "厚生年金の標準報酬月額を使用します。",
         "jp_health_pension_not_covered": "月収が88,000円未満の場合、この簡易モデルでは短時間労働者の健康保険・厚生年金の適用要件を満たさないものとして扱います。2026年10月以降、この賃金要件は撤廃予定です。",
         "jp_basic_deduction": "2026年に使用可能な国税庁の基礎控除表に基づきます。",
@@ -358,7 +360,8 @@
         "spouse_no_income": "配偶者の所得は0と仮定します。",
         "jp_resident_exempt": "住民税の非課税基準以下です。",
         "jp_resident_levy_relief": "所得割は限度額を超える所得まで。",
-        "jp_resident_per_capita": "住民税均等割 4,000円 + 森林環境税 1,000円。"
+        "jp_resident_per_capita": "住民税均等割 4,000円 + 森林環境税 1,000円。",
+        "jp_resident_rounding": "都民税と区民税のそれぞれで100円未満を切り捨てます。"
       },
       "gross_income": "総収入",
       "taxable_income": "課税所得",
@@ -395,7 +398,8 @@
       "jp_resident_income_levy": "住民税所得割",
       "jp_resident_adjustment": "住民税調整控除",
       "jp_resident_per_capita": "住民税均等割・森林環境税",
-      "jp_resident_levy_relief": "所得割の非課税限度額による減額"
+      "jp_resident_levy_relief": "所得割の非課税限度額による減額",
+      "jp_resident_rounding": "所得割の端数切り捨て額"
     },
     "brackets": {
       "range": "区分",
@@ -568,16 +572,16 @@
         "jp_income_tax_title": "4. Calculate Japan income tax and reconstruction tax",
         "jp_income_tax_intro": "Base income tax uses the official quick table. Special reconstruction income tax adds 2.1% of the base income tax.",
         "jp_resident_title": "5. Calculate Tokyo resident tax",
-        "jp_resident_intro": "Resident tax uses its own basic and spouse deductions, then calculates taxable income, income levy, adjustment deduction, and per-capita/forest environment taxes.",
+        "jp_resident_intro": "Resident tax has its own basic and spouse deductions. The total includes Tokyo’s 40% and the ward’s 60% of the income levy after relief, plus the per-capita and forest environment taxes.",
         "jp_net_title": "6. Sum Japan deductions and net income",
         "jp_net_intro": "Add income tax, resident tax, health insurance, pension, and employment insurance, then subtract the total from gross income."
       },
       "notes": {
         "tw_health_base": "Uses the NHI insured payroll bracket table from Jan. 1, 2026 and rounds monthly income up to the next bracket; this model assumes employee enrollment and calculates the worker's own premium only.",
         "tw_labor_base": "Uses the labor insurance salary bracket table and rounds monthly income up to the next bracket. Part-time income below the minimum wage uses lower insured-salary brackets rather than being treated as exempt.",
-        "jp_salary_deduction": "Based on the National Tax Agency salary income deduction table.",
+        "jp_salary_deduction": "Annual salaries below 6.6 million yen follow Appendix 5 of the Income Tax Act for 2025.",
         "jp_income_adjustment": "Has a dependent under 23.",
-        "jp_health_base": "Uses Tokyo Kyokai Kenpo standard monthly remuneration; long-term care insurance is excluded.",
+        "jp_health_base": "Uses Tokyo Kyokai Kenpo standard monthly remuneration, excluding long-term care insurance. Monthly payroll deductions round up only when the fraction exceeds 0.5 yen.",
         "jp_pension_base": "Uses employees' pension standard monthly remuneration.",
         "jp_health_pension_not_covered": "When monthly income is below 88,000 JPY, this simplified model treats the worker as below the short-time-worker eligibility threshold for health insurance and employees' pension. This wage requirement is scheduled to be abolished in October 2026.",
         "jp_basic_deduction": "Based on the National Tax Agency basic deduction table available for 2026.",
@@ -586,7 +590,8 @@
         "spouse_no_income": "Spouse income is assumed to be 0.",
         "jp_resident_exempt": "Below the resident tax non-taxable threshold.",
         "jp_resident_levy_relief": "Capped at income above the limit.",
-        "jp_resident_per_capita": "4,000 JPY resident per-capita tax + 1,000 JPY forest environment tax."
+        "jp_resident_per_capita": "4,000 JPY resident per-capita tax + 1,000 JPY forest environment tax.",
+        "jp_resident_rounding": "Tokyo and the ward each round their share down to the nearest 100 yen."
       },
       "gross_income": "Gross income",
       "taxable_income": "Taxable income",
@@ -623,7 +628,8 @@
       "jp_resident_income_levy": "Resident tax income levy",
       "jp_resident_adjustment": "Resident tax adjustment deduction",
       "jp_resident_per_capita": "Resident per-capita and forest environment taxes",
-      "jp_resident_levy_relief": "Income levy limit relief"
+      "jp_resident_levy_relief": "Income levy limit relief",
+      "jp_resident_rounding": "Income levy rounding"
     },
     "brackets": {
       "range": "Bracket",
