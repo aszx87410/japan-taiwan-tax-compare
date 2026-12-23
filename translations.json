@@ -127,6 +127,7 @@
         "jp_resident_basic_deduction": "依東京都住民税基礎控除。",
         "spouse_no_income": "假設配偶無收入。",
         "jp_resident_exempt": "低於住民税非課稅門檻。",
+        "jp_resident_levy_relief": "所得割不超過門檻以上的所得。",
         "jp_resident_per_capita": "住民税均等割 4,000 日圓 + 森林環境稅 1,000 日圓。"
       },
       "gross_income": "總收入",
@@ -162,7 +163,8 @@
       "jp_resident_taxable_income": "住民稅課稅所得",
       "jp_resident_income_levy": "住民稅所得割",
       "jp_resident_adjustment": "住民稅調整控除",
-      "jp_resident_per_capita": "住民稅均等割與森林環境稅"
+      "jp_resident_per_capita": "住民稅均等割與森林環境稅",
+      "jp_resident_levy_relief": "所得割非課稅限額減免"
     },
     "brackets": {
       "range": "級距",
@@ -349,6 +351,7 @@
         "jp_resident_basic_deduction": "東京都の住民税基礎控除に基づきます。",
         "spouse_no_income": "配偶者の所得は0と仮定します。",
         "jp_resident_exempt": "住民税の非課税基準以下です。",
+        "jp_resident_levy_relief": "所得割は限度額を超える所得まで。",
         "jp_resident_per_capita": "住民税均等割 4,000円 + 森林環境税 1,000円。"
       },
       "gross_income": "総収入",
@@ -384,7 +387,8 @@
       "jp_resident_taxable_income": "住民税課税所得",
       "jp_resident_income_levy": "住民税所得割",
       "jp_resident_adjustment": "住民税調整控除",
-      "jp_resident_per_capita": "住民税均等割・森林環境税"
+      "jp_resident_per_capita": "住民税均等割・森林環境税",
+      "jp_resident_levy_relief": "所得割の非課税限度額による減額"
     },
     "brackets": {
       "range": "区分",
@@ -571,6 +575,7 @@
         "jp_resident_basic_deduction": "Based on Tokyo resident tax basic deduction.",
         "spouse_no_income": "Spouse income is assumed to be 0.",
         "jp_resident_exempt": "Below the resident tax non-taxable threshold.",
+        "jp_resident_levy_relief": "Capped at income above the limit.",
         "jp_resident_per_capita": "4,000 JPY resident per-capita tax + 1,000 JPY forest environment tax."
       },
       "gross_income": "Gross income",
@@ -606,7 +611,8 @@
       "jp_resident_taxable_income": "Resident taxable income",
       "jp_resident_income_levy": "Resident tax income levy",
       "jp_resident_adjustment": "Resident tax adjustment deduction",
-      "jp_resident_per_capita": "Resident per-capita and forest environment taxes"
+      "jp_resident_per_capita": "Resident per-capita and forest environment taxes",
+      "jp_resident_levy_relief": "Income levy limit relief"
     },
     "brackets": {
       "range": "Bracket",
