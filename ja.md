@@ -43,6 +43,7 @@ https://aszx87410.github.io/japan-taiwan-tax-compare/ja.html
 - 国税庁：所得税の速算表: https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm?ts=20220101111633
 - 国税庁：基礎控除: https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm
 - 国税庁：令和7年度税制改正と給与所得控除: https://www.nta.go.jp/users/gensen/2025kiso/index.htm?s=09
+- 国税庁：所得金額調整控除: https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1411.htm
 - 東京都主税局：個人住民税: https://www.tax.metro.tokyo.lg.jp/kazei/kojin_ju.html?referral=a8
 - 全国健康保険協会：令和8年度都道府県別保険料率: https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08/index.html
 - 全国健康保険協会：令和8年度保険料額表: https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/premium_prefectures/r08/index.html

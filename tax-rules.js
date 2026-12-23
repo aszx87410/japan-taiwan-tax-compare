@@ -89,6 +89,11 @@
         },
         {
             country: 'japan',
+            labelKey: 'sources.jp_income_adjustment',
+            url: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1411.htm'
+        },
+        {
+            country: 'japan',
             labelKey: 'sources.jp_resident_tax',
             url: 'https://www.tax.metro.tokyo.lg.jp/kazei/kojin_ju.html?referral=a8'
         },
@@ -180,12 +185,19 @@
             { min: 40000000, max: Infinity, rate: 0.45, quickDeduction: 4796000 }
         ],
         reconstructionRate: 0.021,
+        incomeAdjustment: {
+            salaryFloor: 8500000,
+            salaryCap: 10000000
+        },
         residentTax: {
             incomeRate: 0.10,
             perCapita: 5000,
             nonTaxableSingleIncome: 450000,
+            incomeLevyLimitBaseWithDependents: 420000,
             nonTaxableBaseWithDependents: 310000,
-            nonTaxableMultiplier: 350000
+            nonTaxableMultiplier: 350000,
+            adjustmentBasicDifference: 50000,
+            adjustmentIncomeLimit: 25000000
         },
         health: {
             tokyoRate: 0.0985,
@@ -211,6 +223,16 @@
         750000, 790000, 830000, 880000, 930000, 980000, 1030000, 1090000,
         1150000, 1210000, 1270000, 1330000, 1390000
     ];
+
+    // Grades 44-49: the official upper limit is not the midpoint to the next grade.
+    const JP_HEALTH_UPPER_LIMITS = {
+        1030000: 1055000,
+        1090000: 1115000,
+        1150000: 1175000,
+        1210000: 1235000,
+        1270000: 1295000,
+        1330000: 1355000
+    };
 
     const JP_PENSION_GRADES = [
         88000, 98000, 104000, 110000, 118000, 126000, 134000, 142000, 150000,
@@ -289,9 +311,9 @@
         return grades[grades.length - 1];
     }
 
-    function resolveStandardMonthly(monthlyIncome, grades) {
+    function resolveStandardMonthly(monthlyIncome, grades, upperLimits = {}) {
         for (let index = 0; index < grades.length - 1; index += 1) {
-            const upperBoundary = (grades[index] + grades[index + 1]) / 2;
+            const upperBoundary = upperLimits[grades[index]] ?? (grades[index] + grades[index + 1]) / 2;
             if (monthlyIncome < upperBoundary) {
                 return grades[index];
             }
@@ -325,6 +347,13 @@
         if (grossIncome <= 6600000) return grossIncome * 0.2 + 440000;
         if (grossIncome <= 8500000) return grossIncome * 0.1 + 1100000;
         return 1950000;
+    }
+
+    function calculateJapanIncomeAdjustment(grossIncome, profile) {
+        const { salaryFloor, salaryCap } = JP_TAX.incomeAdjustment;
+        if (profile.childrenUnder6 === 0 || grossIncome <= salaryFloor) return 0;
+        // 10%, with fractions of a yen rounded up
+        return Math.ceil((Math.min(grossIncome, salaryCap) - salaryFloor) / 10);
     }
 
     function calculateJapanBasicDeduction(totalIncome) {
@@ -572,7 +601,7 @@
         const healthPensionThreshold = JP_TAX.employeeSocialInsurance.shortTimeMonthlyWageThreshold;
         const healthPensionCovered = monthlyIncome >= healthPensionThreshold;
         const healthStandardMonthly = healthPensionCovered
-            ? resolveStandardMonthly(monthlyIncome, JP_HEALTH_GRADES)
+            ? resolveStandardMonthly(monthlyIncome, JP_HEALTH_GRADES, JP_HEALTH_UPPER_LIMITS)
             : 0;
         const pensionStandardMonthly = healthPensionCovered
             ? resolveStandardMonthly(monthlyIncome, JP_PENSION_GRADES)
@@ -589,7 +618,10 @@
         const socialInsurance = healthInsurance + pensionInsurance + employmentInsurance;
 
         const salaryDeduction = roundCurrency(calculateJapanSalaryDeduction(income));
-        const salaryIncome = Math.max(0, income - salaryDeduction);
+        const incomeAdjustment = calculateJapanIncomeAdjustment(income, profile);
+        const salaryIncome = Math.max(0, income - salaryDeduction - incomeAdjustment);
+        const salaryIncomeFormula = `${formatNumber(income)} - ${formatNumber(salaryDeduction)}`
+            + (incomeAdjustment > 0 ? ` - ${formatNumber(incomeAdjustment)}` : '');
         const basicDeduction = calculateJapanBasicDeduction(salaryIncome);
         const spouseDeduction = calculateJapanSpouseDeduction(salaryIncome, profile);
         const taxableIncome = floorTo(
@@ -610,16 +642,27 @@
         const residentNonTaxableThreshold = profile.householdMembers === 1
             ? JP_TAX.residentTax.nonTaxableSingleIncome
             : JP_TAX.residentTax.nonTaxableMultiplier * profile.householdMembers + JP_TAX.residentTax.nonTaxableBaseWithDependents;
+        const residentIncomeLevyLimit = profile.householdMembers === 1
+            ? JP_TAX.residentTax.nonTaxableSingleIncome
+            : JP_TAX.residentTax.nonTaxableMultiplier * profile.householdMembers + JP_TAX.residentTax.incomeLevyLimitBaseWithDependents;
         const isResidentTaxExempt = salaryIncome <= residentNonTaxableThreshold;
         const residentIncomeLevy = isResidentTaxExempt
             ? 0
             : roundCurrency(residentTaxableIncome * JP_TAX.residentTax.incomeRate);
-        const personalDeductionDifference = (basicDeduction - residentBasicDeduction) + (spouseDeduction - residentSpouseDeduction);
+        // Local Tax Act art. 37 and 314-6: the basic deduction part is a fixed 50,000 JPY, not the actual gap.
+        const personalDeductionDifference = salaryIncome <= JP_TAX.residentTax.adjustmentIncomeLimit
+            ? JP_TAX.residentTax.adjustmentBasicDifference + (spouseDeduction - residentSpouseDeduction)
+            : 0;
         const adjustmentDeduction = isResidentTaxExempt
             ? 0
             : calculateResidentAdjustmentDeduction(residentTaxableIncome, personalDeductionDifference);
         const residentPerCapita = isResidentTaxExempt ? 0 : JP_TAX.residentTax.perCapita;
-        const residentTax = Math.max(0, residentIncomeLevy - adjustmentDeduction) + residentPerCapita;
+        // Local Tax Act suppl. art. 3-3: no income levy up to the limit, and above it the levy cannot exceed the excess.
+        const residentLevyAfterAdjustment = Math.max(0, residentIncomeLevy - adjustmentDeduction);
+        const residentLevyRelief = Math.max(0, residentLevyAfterAdjustment - Math.max(0, salaryIncome - residentIncomeLevyLimit));
+        const residentTax = residentLevyAfterAdjustment - residentLevyRelief + residentPerCapita;
+        const residentTaxFormula = `${formatNumber(residentIncomeLevy)} - ${formatNumber(adjustmentDeduction)} + ${formatNumber(residentPerCapita)}`
+            + (residentLevyRelief > 0 ? ` - ${formatNumber(residentLevyRelief)}` : '');
         const totalDeduction = incomeTax + residentTax + healthInsurance + pensionInsurance + employmentInsurance;
         const netIncome = Math.max(0, income - totalDeduction);
 
@@ -646,7 +689,10 @@
                         makeCalcRow('details.jp_salary_deduction', salaryDeduction, 'subtract', '', 'details.notes.jp_salary_deduction'),
                         makeSalaryDeductionTable(income)
                     ),
-                    makeCalcRow('details.jp_salary_income', salaryIncome, 'result', `${formatNumber(income)} - ${formatNumber(salaryDeduction)}`)
+                    ...(incomeAdjustment > 0
+                        ? [makeCalcRow('details.jp_income_adjustment', incomeAdjustment, 'subtract', `(${formatNumber(Math.min(income, JP_TAX.incomeAdjustment.salaryCap))} - ${formatNumber(JP_TAX.incomeAdjustment.salaryFloor)}) x 10%`, 'details.notes.jp_income_adjustment')]
+                        : []),
+                    makeCalcRow('details.jp_salary_income', salaryIncome, 'result', salaryIncomeFormula)
                 ]),
                 makeSection('details.sections.jp_social_title', 'details.sections.jp_social_intro', [
                     healthPensionCovered
@@ -719,9 +765,12 @@
                         : makeCalcRow('details.jp_resident_spouse_deduction', residentSpouseDeduction, 'subtract', '0'),
                     makeCalcRow('details.jp_resident_taxable_income', residentTaxableIncome, 'result', `floor(${formatNumber(salaryIncome)} - ${formatNumber(socialInsurance)} - ${formatNumber(residentBasicDeduction)} - ${formatNumber(residentSpouseDeduction)}, 1,000)`),
                     makeCalcRow('details.jp_resident_income_levy', residentIncomeLevy, 'base', isResidentTaxExempt ? '' : `${formatNumber(residentTaxableIncome)} x ${formatPercent(JP_TAX.residentTax.incomeRate)}`, isResidentTaxExempt ? 'details.notes.jp_resident_exempt' : undefined),
-                    makeCalcRow('details.jp_resident_adjustment', adjustmentDeduction, 'subtract', `personal deduction difference ${formatNumber(personalDeductionDifference)}`),
+                    makeCalcRow('details.jp_resident_adjustment', adjustmentDeduction, 'subtract', `personal deduction difference ${formatNumber(personalDeductionDifference)}`, adjustmentDeduction > 0 ? 'details.notes.jp_resident_adjustment' : undefined),
                     makeCalcRow('details.jp_resident_per_capita', residentPerCapita, 'add', '', isResidentTaxExempt ? 'details.notes.jp_resident_exempt' : 'details.notes.jp_resident_per_capita'),
-                    makeCalcRow('details.resident_tax', residentTax, 'result', `${formatNumber(residentIncomeLevy)} - ${formatNumber(adjustmentDeduction)} + ${formatNumber(residentPerCapita)}`)
+                    ...(residentLevyRelief > 0
+                        ? [makeCalcRow('details.jp_resident_levy_relief', residentLevyRelief, 'subtract', `${formatNumber(residentLevyAfterAdjustment)} - max(0, ${formatNumber(salaryIncome)} - ${formatNumber(residentIncomeLevyLimit)})`, 'details.notes.jp_resident_levy_relief')]
+                        : []),
+                    makeCalcRow('details.resident_tax', residentTax, 'result', residentTaxFormula)
                 ]),
                 makeSection('details.sections.jp_net_title', 'details.sections.jp_net_intro', [
                     makeCalcRow('details.gross_income', income, 'base', ''),
@@ -737,7 +786,8 @@
             details: [
                 makeRow('details.gross_income', income, ''),
                 makeRow('details.jp_salary_deduction', salaryDeduction, 'official salary income deduction table'),
-                makeRow('details.jp_salary_income', salaryIncome, `${formatNumber(income)} - ${formatNumber(salaryDeduction)}`),
+                makeRow('details.jp_income_adjustment', incomeAdjustment, incomeAdjustment > 0 ? 'income adjustment deduction' : '0'),
+                makeRow('details.jp_salary_income', salaryIncome, salaryIncomeFormula),
                 makeRow(
                     'details.jp_health_insurance',
                     healthInsurance,
@@ -765,7 +815,8 @@
                 makeRow('details.jp_resident_income_levy', residentIncomeLevy, isResidentTaxExempt ? 'non-taxable threshold' : `${formatNumber(residentTaxableIncome)} x ${formatPercent(JP_TAX.residentTax.incomeRate)}`),
                 makeRow('details.jp_resident_adjustment', adjustmentDeduction, `personal deduction difference ${formatNumber(personalDeductionDifference)}`),
                 makeRow('details.jp_resident_per_capita', residentPerCapita, isResidentTaxExempt ? 'non-taxable threshold' : '4,000 resident tax + 1,000 forest environment tax'),
-                makeRow('details.resident_tax', residentTax, `${formatNumber(residentIncomeLevy)} - ${formatNumber(adjustmentDeduction)} + ${formatNumber(residentPerCapita)}`),
+                makeRow('details.jp_resident_levy_relief', residentLevyRelief, residentLevyRelief > 0 ? 'income levy limit' : '0'),
+                makeRow('details.resident_tax', residentTax, residentTaxFormula),
                 makeRow('details.total_deductions', totalDeduction, `${formatNumber(incomeTax)} + ${formatNumber(residentTax)} + ${formatNumber(healthInsurance)} + ${formatNumber(pensionInsurance)} + ${formatNumber(employmentInsurance)}`),
                 makeRow('details.net_income', netIncome, `${formatNumber(income)} - ${formatNumber(totalDeduction)}`)
             ],
@@ -778,6 +829,7 @@
                 healthPensionCovered,
                 healthPensionThreshold,
                 residentNonTaxableThreshold,
+                residentIncomeLevyLimit,
                 isResidentTaxExempt
             }
         };
