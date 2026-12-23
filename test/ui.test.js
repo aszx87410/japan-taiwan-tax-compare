@@ -24,7 +24,7 @@ function ui(locale) {
     });
     const run = code => vm.runInContext(code, context);
     run(fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8'));
-    run('translations = dictionary; EXCHANGE_RATE = 0.20371; updateCharts = () => {}; bindEvents()');
+    run('translations = dictionary; EXCHANGE_RATE = 0.20371; bindEvents()');
     return { fields, run };
 }
 
@@ -97,14 +97,14 @@ test('FX refresh also updates an open calculation and share preview', async () =
     const { fields, run } = ui('en');
     fields['jpy-income'].value = '10000000';
     run(`
-        document.getElementById('calculation-modal').hidden = false;
+        document.getElementById('calculation-modal').open = true;
         document.getElementById('calculation-modal').dataset = { country: 'taiwan' };
-        document.getElementById('share-modal').hidden = false;
+        document.getElementById('share-modal').open = true;
         document.getElementById('share-modal').dataset = { target: 'comparison' };
         let refreshedIncome, refreshedTitle, closed;
         openCalculationModal = country => { refreshedIncome = latestTaxResults[country].totalIncome; };
         openShareModal = target => { refreshedTitle = target + shareSubtitle(); };
-        closeModal = id => { closed = id; };
+        document.getElementById('bracket-modal').close = () => { closed = 'bracket-modal'; };
     `);
     assert.ok(run('shareSubtitle()').includes(dictionary.en.main.default_rate));
     await run('fetchExchangeRate()');

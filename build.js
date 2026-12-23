@@ -134,7 +134,7 @@ function renderPage(template, translations, locale) {
     return template
         .replace(/\{\{t:([^}]+)\}\}/g, (_, key) => escapeHtml(getValue(dictionary, key)))
         .replace(/\{\{attr:([^}]+)\}\}/g, (_, key) => escapeAttr(getValue(dictionary, key)))
-        .replace(/\{\{active:([^}]+)\}\}/g, (_, code) => code === locale.code ? ' active' : '')
+        .replace(/\{\{current:([^}]+)\}\}/g, (_, code) => code === locale.code ? ' aria-current="page"' : '')
         .replace(/\{\{url:([^}]+)\}\}/g, (_, code) => {
             const targetLocale = locales.find(item => item.code === code);
             if (!targetLocale) {

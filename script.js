@@ -1,6 +1,6 @@
 // Internationalization system
 let translations = {};
-let currentLanguage = window.APP_LOCALE || document.documentElement.lang || 'zh-TW';
+const currentLanguage = window.APP_LOCALE || document.documentElement.lang;
 let EXCHANGE_RATE = 0.22;
 let currentProfileId = 'single';
 let comparisonCurrency = 'TWD';
@@ -12,9 +12,14 @@ const latestTaxResults = {
 };
 let activeBracketTables = [];
 
-const chartInstances = {
-    'tw-chart': null,
-    'jp-chart': null
+// The share image is always light, so it uses the light values of --chart-* in styles.css
+const SHARE_IMAGE_COLORS = {
+    net_income: '#1d6bd0',
+    income_tax: '#f47230',
+    resident_tax: '#6a4ce2',
+    health: '#00b894',
+    pension: '#f2a600',
+    employment: '#ee7fac'
 };
 
 function distributeLabelRows(items, minY, maxY, gap) {
@@ -37,13 +42,6 @@ function distributeLabelRows(items, minY, maxY, gap) {
     });
 }
 
-function labelBlockWidth(ctx, lines, fonts) {
-    return Math.max(...lines.map((line, index) => {
-        ctx.font = fonts[index] || fonts[fonts.length - 1];
-        return ctx.measureText(line).width;
-    }));
-}
-
 function drawLabelBlock(ctx, lines, x, y, align, colors, fonts, lineHeight, strokeStyle = '#ffffff') {
     const offset = -(lines.length - 1) * lineHeight / 2;
     ctx.textAlign = align;
@@ -59,59 +57,6 @@ function drawLabelBlock(ctx, lines, x, y, align, colors, fonts, lineHeight, stro
         ctx.fillText(line, x, lineY);
     });
 }
-
-const verticalStackLabelsPlugin = {
-    id: 'verticalStackLabels',
-    afterDraw(chart) {
-        const datasets = chart.data.datasets || [];
-        const chartArea = chart.chartArea;
-        if (!datasets.length || !chartArea) return;
-
-        const ctx = chart.ctx;
-        ctx.save();
-        const fonts = [
-            '700 11px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-            '900 12px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
-        ];
-        const labels = [];
-
-        datasets.forEach((dataset, index) => {
-            const percentage = dataset.percentage ?? Math.max(0, dataset.data?.[0] || 0);
-            if (!percentage) return;
-
-            const meta = chart.getDatasetMeta(index);
-            const bar = meta.data[0];
-            if (!bar) return;
-
-            const props = bar.getProps(['x', 'y', 'base', 'width'], true);
-            const segmentCenterY = (props.y + props.base) / 2;
-            labels.push({
-                lines: [dataset.name, `${percentage.toFixed(2)}%`],
-                colors: ['#374151', '#111827'],
-                anchorX: props.x + props.width / 2,
-                anchorY: segmentCenterY,
-                desiredY: segmentCenterY,
-                labelX: chartArea.right + 16,
-                align: 'left'
-            });
-        });
-
-        distributeLabelRows(labels, chartArea.top + 12, chartArea.bottom - 12, 32);
-        labels.forEach(item => {
-            ctx.strokeStyle = '#9ca3af';
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(item.anchorX, item.anchorY);
-            ctx.lineTo(item.anchorX + 18, item.y);
-            ctx.lineTo(item.labelX - 8, item.y);
-            ctx.stroke();
-
-            drawLabelBlock(ctx, item.lines, item.labelX, item.y, item.align, item.colors, fonts, 13);
-        });
-
-        ctx.restore();
-    }
-};
 
 async function loadTranslations() {
     const response = await fetch('translations.json');
@@ -204,54 +149,6 @@ function escapeHtml(value) {
         .replaceAll("'", '&#39;');
 }
 
-function updatePageLanguage() {
-    document.documentElement.lang = currentLanguage;
-    document.title = t('meta.title');
-
-    const description = document.querySelector('meta[name="description"]');
-    if (description) {
-        description.content = t('meta.description');
-    }
-
-    document.querySelectorAll('[data-i18n]').forEach(element => {
-        const key = element.getAttribute('data-i18n');
-        element.textContent = t(key);
-    });
-
-    document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
-        const key = element.getAttribute('data-i18n-placeholder');
-        element.placeholder = t(key);
-    });
-
-    updateExchangeRateDisplay();
-    renderProfileOptions();
-    renderSources();
-}
-
-function updateActiveLanguage() {
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLanguage);
-    });
-}
-
-function renderProfileOptions() {
-    const profileButtons = document.getElementById('profile-options');
-    if (!profileButtons || !window.TaxRules) return;
-
-    profileButtons.innerHTML = window.TaxRules.PROFILE_ORDER.map(profileId => {
-        const active = profileId === currentProfileId;
-        return `
-            <button class="lang-btn profile-btn${active ? ' active' : ''}"
-                    type="button"
-                    role="radio"
-                    aria-checked="${active}"
-                    data-profile-option="${profileId}">
-                ${t(`profiles.${profileId}`)}
-            </button>
-        `;
-    }).join('');
-}
-
 function renderSources() {
     const sourcesList = document.getElementById('sources-list');
     if (!sourcesList || !window.TaxRules) return;
@@ -283,11 +180,11 @@ async function fetchExchangeRate() {
     // A user may already have opened a calculation while the rate was loading.
     const calculation = document.getElementById('calculation-modal');
     const share = document.getElementById('share-modal');
-    if (calculation?.hidden === false) {
-        closeModal('bracket-modal');
+    if (calculation?.open) {
+        document.getElementById('bracket-modal').close();
         openCalculationModal(calculation.dataset.country);
     }
-    if (share?.hidden === false) openShareModal(share.dataset.target);
+    if (share?.open) openShareModal(share.dataset.target);
 }
 
 function updateExchangeRateDisplay() {
@@ -328,144 +225,128 @@ function calculateAndDisplay() {
     latestTaxResults.taiwan = twTax;
     latestTaxResults.japan = jpTax;
 
-    updateCharts(twTax, jpTax, twTax.totalIncome, jpTax.totalIncome);
     updateDetails('tw-result', twTax, 'TWD');
     updateDetails('jp-result', jpTax, 'JPY');
     updateComparisonTable(twTax, jpTax);
 }
 
-function summaryRowsForTaxInfo(taxInfo, currency) {
+function summaryRowsForTaxInfo(taxInfo) {
     if (taxInfo.country === 'taiwan') {
         return [
             { key: 'results.total_income', amount: taxInfo.totalIncome },
-            { key: 'results.income_tax', amount: taxInfo.incomeTax },
-            { key: 'results.health_insurance', amount: taxInfo.healthInsurance },
-            { key: 'results.labor_insurance', amount: taxInfo.laborInsurance },
-            { key: 'results.employment_insurance', amount: taxInfo.employmentInsurance },
+            { key: 'results.income_tax', item: 'income_tax', amount: taxInfo.incomeTax },
+            { key: 'results.health_insurance', item: 'health', amount: taxInfo.healthInsurance },
+            { key: 'results.labor_insurance', item: 'pension', amount: taxInfo.laborInsurance },
+            { key: 'results.employment_insurance', item: 'employment', amount: taxInfo.employmentInsurance },
             { key: 'results.total_deductions', amount: taxInfo.totalDeduction },
-            { key: 'results.net_income', amount: taxInfo.netIncome, summary: true }
+            { key: 'results.net_income', item: 'net_income', amount: taxInfo.netIncome, summary: true }
         ];
     }
 
     return [
         { key: 'results.total_income', amount: taxInfo.totalIncome },
-        { key: 'results.income_tax', amount: taxInfo.incomeTax },
-        { key: 'results.resident_tax', amount: taxInfo.residentTax },
-        { key: 'results.jp_health_insurance', amount: taxInfo.healthWithSupport },
-        { key: 'results.pension_insurance', amount: taxInfo.pensionInsurance },
-        { key: 'results.employment_insurance', amount: taxInfo.employmentInsurance },
+        { key: 'results.income_tax', item: 'income_tax', amount: taxInfo.incomeTax },
+        { key: 'results.resident_tax', item: 'resident_tax', amount: taxInfo.residentTax },
+        { key: 'results.jp_health_insurance', item: 'health', amount: taxInfo.healthWithSupport },
+        { key: 'results.pension_insurance', item: 'pension', amount: taxInfo.pensionInsurance },
+        { key: 'results.employment_insurance', item: 'employment', amount: taxInfo.employmentInsurance },
         { key: 'results.total_deductions', amount: taxInfo.totalDeduction },
-        { key: 'results.net_income', amount: taxInfo.netIncome, summary: true }
+        { key: 'results.net_income', item: 'net_income', amount: taxInfo.netIncome, summary: true }
     ];
 }
 
-function renderAmountCell(amount, currency, income) {
-    const convertedCell = currency === 'JPY'
-        ? `<td class="text-right">${formatTwdConversion(amount)}</td>`
-        : '';
+// Net income first, then every deduction, each as a share of gross income.
+// Premiums can exceed a very low salary; those shares do not add up to a whole, so there is no chart.
+function incomeShares(taxInfo) {
+    if (!taxInfo.totalIncome || taxInfo.netIncome < 0) return [];
 
+    const rows = summaryRowsForTaxInfo(taxInfo).filter(row => row.item && row.amount > 0);
+    return [...rows.filter(row => row.item === 'net_income'), ...rows.filter(row => row.item !== 'net_income')]
+        .map(row => ({ ...row, name: t(row.key), percentage: percentage(row.amount, taxInfo.totalIncome) }));
+}
+
+function renderShareBar(taxInfo, currency) {
+    const shares = incomeShares(taxInfo);
+    if (!shares.length) return '';
+
+    // The table below has the same numbers, so screen readers skip the bar
     return `
-        <td class="text-right">${formatMoney(amount, currency)}</td>
-        ${convertedCell}
-        <td class="text-right">${formatRate(amount, income)}</td>
+        <ul class="share-bar" aria-hidden="true">
+            ${shares.map(share => `
+                <li class="share-segment" data-item="${share.item}" style="--share: ${share.percentage}"
+                    title="${escapeHtml(`${share.name} ${formatMoney(share.amount, currency)} (${share.percentage.toFixed(2)}%)`)}">
+                    <span>${share.percentage.toFixed(1)}%</span>
+                </li>
+            `).join('')}
+        </ul>
     `;
 }
 
+function renderAmountCell(amount, currency) {
+    const converted = currency === 'JPY' ? `<span class="converted">≈ ${formatTwdConversion(amount)}</span>` : '';
+
+    return `<td>${formatMoney(amount, currency)}${converted}</td>`;
+}
+
 function updateDetails(elementId, taxInfo, currency) {
+    const prefix = elementId.replace('-result', '');
     const detailsDiv = document.querySelector(`#${elementId} .details`);
     if (!detailsDiv) return;
 
-    const country = taxInfo.country;
-    const toggleButton = document.querySelector(`[data-detail-toggle="${country}"]`);
-    if (toggleButton) {
-        toggleButton.textContent = t('details.show');
-        toggleButton.setAttribute('aria-expanded', 'false');
-    }
-
-    const twdHeader = currentLanguage === 'zh-TW' ? '台幣' : currentLanguage === 'ja' ? '台湾ドル' : 'TWD';
-    const tableClass = currency === 'JPY' ? 'data-table detail-table detail-table-jp' : 'data-table detail-table';
-    const summaryRows = summaryRowsForTaxInfo(taxInfo, currency);
-
     detailsDiv.innerHTML = `
-        <div class="table-scroll">
-            <table class="${tableClass}">
-                <thead>
-                    <tr>
-                        <th scope="col" class="text-left">${t('results.category')}</th>
-                        <th scope="col" class="text-right">${t('results.amount')}</th>
-                        ${currency === 'JPY' ? `<th scope="col" class="text-right">${twdHeader}</th>` : ''}
-                        <th scope="col" class="text-right">${t('results.ratio')}</th>
+        ${renderShareBar(taxInfo, currency)}
+        <table class="data-table detail-table" aria-labelledby="${prefix}-title">
+            <thead>
+                <tr>
+                    <th scope="col">${t('results.category')}</th>
+                    <th scope="col">${t('results.amount')}</th>
+                    <th scope="col">${t('results.ratio')}</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${summaryRowsForTaxInfo(taxInfo).map(row => `
+                    <tr${row.item ? ` data-item="${row.item}"` : ''} class="${row.summary ? 'summary-row' : ''}">
+                        <th scope="row">${t(row.key)}</th>
+                        ${renderAmountCell(row.amount, currency)}
+                        <td>${formatRate(row.amount, taxInfo.totalIncome)}</td>
                     </tr>
-                </thead>
-                <tbody>
-                    ${summaryRows.map(row => `
-                        <tr class="${row.summary ? 'summary-row' : ''}">
-                            <td>${t(row.key)}</td>
-                            ${renderAmountCell(row.amount, currency, taxInfo.totalIncome)}
-                        </tr>
-                    `).join('')}
-                </tbody>
-            </table>
-        </div>
+                `).join('')}
+            </tbody>
+        </table>
     `;
 }
 
 function renderCalculationSections(taxInfo, currency) {
-    const sections = taxInfo.sections || [];
-    return sections.map(section => `
-        <section class="calculation-section">
-            <h3 class="calculation-title">${t(section.titleKey)}</h3>
+    return taxInfo.sections.map((section, index) => `
+        <section class="calculation-section" aria-labelledby="calculation-step-${index}">
+            <h3 id="calculation-step-${index}">${t(section.titleKey)}</h3>
             <p class="calculation-intro">${t(section.introKey)}</p>
-            <div class="table-scroll">
-                <table class="data-table calculation-table">
-                    <thead>
-                        <tr>
-                            <th scope="col" class="text-left">${t('details.operation')}</th>
-                            <th scope="col" class="text-left">${t('details.item')}</th>
-                            <th scope="col" class="text-right">${t('details.amount')}</th>
-                            <th scope="col" class="text-left">${t('details.formula')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${section.rows.map(row => {
-                            const formula = [row.formula, row.noteKey ? t(row.noteKey) : '']
-                                .filter(Boolean)
-                                .join(' · ');
-                            const bracketButton = row.bracketTable
-                                ? `<button class="bracket-link" type="button" data-bracket-index="${registerBracketTable(row.bracketTable)}">${t('details.view_brackets')}</button>`
-                                : '';
-                            if (row.operation === 'result') {
-                                return `
-                                    <tr class="calculation-row calculation-row-result">
-                                        <td class="calculation-result-cell" colspan="4">
-                                            <div class="calculation-result-grid">
-                                                <div><span class="operation-pill operation-result">${t('details.operations.result')}</span></div>
-                                                <div>${t(row.labelKey)}</div>
-                                                <div class="text-right">${formatMoney(row.amount, currency)}</div>
-                                                <div class="formula-cell">
-                                                    <div>${formula || '-'}</div>
-                                                    ${bracketButton}
-                                                </div>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                `;
-                            }
-                            return `
-                                <tr class="calculation-row calculation-row-${row.operation}">
-                                    <td><span class="operation-pill operation-${row.operation}">${t(`details.operations.${row.operation}`)}</span></td>
-                                    <td>${t(row.labelKey)}</td>
-                                    <td class="text-right">${formatMoney(row.amount, currency)}</td>
-                                    <td class="formula-cell">
-                                        <div>${formula || '-'}</div>
-                                        ${bracketButton}
-                                    </td>
-                                </tr>
-                            `;
-                        }).join('')}
-                    </tbody>
-                </table>
-            </div>
+            <table class="data-table calculation-table" aria-labelledby="calculation-step-${index}">
+                <thead>
+                    <tr>
+                        <th scope="col">${t('details.operation')}</th>
+                        <th scope="col">${t('details.item')}</th>
+                        <th scope="col" class="amount">${t('details.amount')}</th>
+                        <th scope="col">${t('details.formula')}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${section.rows.map(row => {
+                        const formula = [row.formula, row.noteKey ? t(row.noteKey) : ''].filter(Boolean).join(' · ');
+                        const bracketButton = row.bracketTable
+                            ? `<button class="button bracket-link" type="button" aria-haspopup="dialog" data-bracket-index="${registerBracketTable(row.bracketTable)}">${t('details.view_brackets')}</button>`
+                            : '';
+                        return `
+                            <tr class="calculation-row calculation-row-${row.operation}">
+                                <td><span class="operation-pill operation-${row.operation}">${t(`details.operations.${row.operation}`)}</span></td>
+                                <td>${t(row.labelKey)}</td>
+                                <td class="amount">${formatMoney(row.amount, currency)}</td>
+                                <td class="formula">${formula}${bracketButton}</td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </tbody>
+            </table>
         </section>
     `).join('');
 }
@@ -492,11 +373,11 @@ function openBracketModal(index) {
     if (!table) return;
 
     const html = `
-        <div class="table-scroll">
-            <table class="data-table bracket-table">
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="bracket-modal-title">
+            <table class="data-table bracket-table" aria-labelledby="bracket-modal-title">
                 <thead>
                     <tr>
-                        ${table.columns.map(columnKey => `<th scope="col" class="text-left">${t(columnKey)}</th>`).join('')}
+                        ${table.columns.map(columnKey => `<th scope="col">${t(columnKey)}</th>`).join('')}
                     </tr>
                 </thead>
                 <tbody>
@@ -513,151 +394,46 @@ function openBracketModal(index) {
     openModal('bracket-modal', t(table.titleKey), html);
 }
 
-function openModal(rootId, title, html) {
-    const root = document.getElementById(rootId);
-    if (!root) return;
+function openModal(id, title, html) {
+    const dialog = document.getElementById(id);
+    dialog.querySelector('.dialog-title').textContent = title;
+    dialog.querySelector('.dialog-body').innerHTML = html;
+    // An exchange rate update also refreshes a dialog that is already open
+    if (dialog.open) return;
 
-    root.querySelector('.modal-title').textContent = title;
-    root.querySelector('.modal-body').innerHTML = html;
-    root.hidden = false;
-    document.body.classList.add('modal-open');
+    dialog.showModal();
+    dialog.querySelector('.dialog-body').scrollTop = 0;
 }
 
-function closeModal(rootId) {
-    const root = document.getElementById(rootId);
-    if (!root) return;
+// Safari has no closedby="any" yet, so close on clicks outside the dialog there
+function addLightDismissFallback() {
+    if ('closedBy' in HTMLDialogElement.prototype) return;
 
-    root.hidden = true;
-    root.querySelector('.modal-body').innerHTML = '';
-
-    if (rootId === 'calculation-modal') {
-        activeBracketTables = [];
-        closeModal('bracket-modal');
-    }
-
-    const calculationOpen = !document.getElementById('calculation-modal')?.hidden;
-    const bracketOpen = !document.getElementById('bracket-modal')?.hidden;
-    if (!calculationOpen && !bracketOpen) {
-        document.body.classList.remove('modal-open');
+    const isOutside = (event, dialog) => {
+        const box = dialog.getBoundingClientRect();
+        return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+    };
+    for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', event => { pressedOutside = isOutside(event, dialog); });
+        dialog.addEventListener('pointerup', event => {
+            if (pressedOutside && isOutside(event, dialog)) dialog.close();
+        });
     }
 }
 
-function updateCharts(twTax, jpTax, twdIncome, jpyIncome) {
-    updatePieChart('tw-chart', twTax, twdIncome, 'TWD');
-    updatePieChart('jp-chart', jpTax, jpyIncome, 'JPY');
-}
-
-function updatePieChart(canvasId, taxInfo, income, currency) {
-    const canvas = document.getElementById(canvasId);
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    const netIncome = taxInfo.netIncome;
-
-    if (chartInstances[canvasId]) {
-        chartInstances[canvasId].destroy();
-    }
-
-    const rows = currency === 'TWD'
-        ? [
-            { key: 'results.net_income', amount: netIncome },
-            { key: 'results.income_tax', amount: taxInfo.incomeTax },
-            { key: 'results.health_insurance', amount: taxInfo.healthInsurance },
-            { key: 'results.labor_insurance', amount: taxInfo.laborInsurance },
-            { key: 'results.employment_insurance', amount: taxInfo.employmentInsurance }
-        ]
-        : [
-            { key: 'results.net_income', amount: netIncome },
-            { key: 'results.income_tax', amount: taxInfo.incomeTax },
-            { key: 'results.resident_tax', amount: taxInfo.residentTax },
-            { key: 'results.jp_health_insurance', amount: taxInfo.healthWithSupport },
-            { key: 'results.pension_insurance', amount: taxInfo.pensionInsurance },
-            { key: 'results.employment_insurance', amount: taxInfo.employmentInsurance }
-        ];
-
-    const percentages = rows.map(row => percentage(row.amount, income));
-    const names = rows.map(row => t(row.key));
-    const colors = ['#2563eb', '#e11d48', '#f59e0b', '#10b981', '#7c3aed', '#f97316'];
-
-    chartInstances[canvasId] = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: [''],
-            datasets: rows.map((row, index) => ({
-                label: `${names[index]} (${percentages[index].toFixed(2)}%)`,
-                name: names[index],
-                amount: row.amount,
-                percentage: percentages[index],
-                data: [percentages[index]],
-                backgroundColor: colors[index % colors.length],
-                borderColor: '#ffffff',
-                borderWidth: 2,
-                borderRadius: 4,
-                borderSkipped: false,
-                barThickness: 82
-            }))
-        },
-        options: {
-            animation: false,
-            responsive: true,
-            maintainAspectRatio: false,
-            layout: {
-                padding: {
-                    top: 20,
-                    right: 168,
-                    bottom: 10,
-                    left: 22
-                }
-            },
-            scales: {
-                x: {
-                    display: false,
-                    stacked: true,
-                    grid: { display: false },
-                    ticks: { display: false }
-                },
-                y: {
-                    stacked: true,
-                    beginAtZero: true,
-                    suggestedMax: 100,
-                    max: netIncome < 0 ? undefined : 100,
-                    ticks: {
-                        callback(value) {
-                            return `${value}%`;
-                        }
-                    },
-                    grid: {
-                        color: '#eef2f7'
-                    }
-                }
-            },
-            plugins: {
-                legend: {
-                    display: false
-                },
-                tooltip: {
-                    callbacks: {
-                        label(context) {
-                            return `${context.dataset.name} (${context.dataset.percentage.toFixed(2)}%): ${formatMoney(context.dataset.amount, currency)}`;
-                        }
-                    }
-                }
-            }
-        },
-        plugins: [verticalStackLabelsPlugin]
-    });
+// Says which side is better without relying on color
+function verdictMark(japanIsBetter) {
+    const label = t(japanIsBetter ? 'results.japan_better' : 'results.japan_worse');
+    return `<span role="img" aria-label="${label}">${japanIsBetter ? '✓' : '✕'}</span>`;
 }
 
 function updateComparisonTable(twTax, jpTax) {
-    const comparisonDiv = document.getElementById('comparison-table');
-    if (!comparisonDiv) return;
-
     const ratioLabel = t('results.ratio');
     const differenceLabel = t('results.difference');
     const taiwanLabel = t('results.taiwan');
     const japanLabel = t('results.japan');
     const twIncome = twTax.totalIncome;
-    const currencyOptions = ['TWD', 'JPY', 'native'];
     const convertedJpIncomeTwd = convertIncome(jpTax.totalIncome, 'JPY');
     const convertedTwIncomeJpy = convertIncome(twTax.totalIncome, 'TWD');
 
@@ -681,7 +457,7 @@ function updateComparisonTable(twTax, jpTax) {
         const japanIsBetter = higherIsBetter ? diff > 0 : diff < 0;
         return {
             value: diff,
-            text: formatMoney(diff, comparisonCurrency),
+            text: diff === 0 ? formatMoney(diff, comparisonCurrency) : `${verdictMark(japanIsBetter)} ${formatMoney(diff, comparisonCurrency)}`,
             className: diff === 0 ? 'amount-neutral' : japanIsBetter ? 'amount-better' : 'amount-worse'
         };
     }
@@ -761,79 +537,52 @@ function updateComparisonTable(twTax, jpTax) {
             japan: `${japanLabel} (${t(`results.currency_${comparisonCurrency.toLowerCase()}`)})`
         };
 
-    comparisonDiv.innerHTML = `
-        <div class="comparison-header">
-            <div>
-                <div class="title-with-action">
-                    <h2 class="comparison-title">${t('results.comparison_title')}</h2>
-                    <button class="share-toggle" type="button" data-share-target="comparison">${t('share.button')}</button>
-                </div>
-                <div class="comparison-subtitle">${t('profiles.current', [t(`profiles.${currentProfileId}`)])}</div>
-            </div>
-            <div class="comparison-currency-control" role="radiogroup" aria-label="${t('results.currency_mode')}">
-                ${currencyOptions.map(option => {
-                    const active = comparisonCurrency === option;
+    document.getElementById('comparison-subtitle').textContent = t('profiles.current', [t(`profiles.${currentProfileId}`)]);
+    document.getElementById('comparison-results').innerHTML = `
+        <table class="data-table comparison-table" aria-labelledby="comparison-title">
+            <thead>
+                <tr>
+                    <th scope="col">${t('results.category')}</th>
+                    <th scope="col">${comparisonHeaders.taiwan}</th>
+                    <th scope="col">${ratioLabel}</th>
+                    <th scope="col">${comparisonHeaders.japan}</th>
+                    <th scope="col">${ratioLabel}</th>
+                    <th scope="col">${differenceLabel}</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${comparisons.map(item => {
+                    const difference = comparisonDifference(item.tw, item.jp, item.higherIsBetter);
                     return `
-                        <button class="lang-btn currency-btn${active ? ' active' : ''}"
-                                type="button"
-                                role="radio"
-                                aria-checked="${active}"
-                                data-comparison-currency="${option}">
-                            ${t(`results.currency_${option.toLowerCase()}`)}
-                        </button>
+                        <tr class="${item.summary ? 'summary-row' : ''}">
+                            <th scope="row">${item.name}</th>
+                            <td data-label="${comparisonHeaders.taiwan}">${displayComparisonAmount(item.tw, 'TWD')}</td>
+                            <td data-label="${ratioLabel}" class="rate">${item.twRate}</td>
+                            <td data-label="${comparisonHeaders.japan}">${displayComparisonAmount(item.jp, 'JPY')}</td>
+                            <td data-label="${ratioLabel}" class="rate">${item.jpRate}</td>
+                            <td data-label="${differenceLabel}" class="${difference.className}">${difference.text}</td>
+                        </tr>
                     `;
                 }).join('')}
-            </div>
-        </div>
-        <div class="table-scroll">
-            <table class="data-table comparison-table">
-                <thead>
-                    <tr>
-                        <th scope="col" class="text-left">${t('results.category')}</th>
-                        <th scope="col" class="text-right">${comparisonHeaders.taiwan}</th>
-                        <th scope="col" class="text-right">${ratioLabel}</th>
-                        <th scope="col" class="text-right">${comparisonHeaders.japan}</th>
-                        <th scope="col" class="text-right">${ratioLabel}</th>
-                        <th scope="col" class="text-right">${differenceLabel}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${comparisons.map(item => {
-                        const difference = comparisonDifference(item.tw, item.jp, item.higherIsBetter);
-                        return `
-                            <tr class="${item.summary ? 'summary-row' : ''}">
-                                <td data-label="${t('results.category')}">${item.name}</td>
-                                <td data-label="${comparisonHeaders.taiwan}" class="text-right">${displayComparisonAmount(item.tw, 'TWD')}</td>
-                                <td data-label="${comparisonHeaders.taiwan} ${ratioLabel}" class="text-right">${item.twRate}</td>
-                                <td data-label="${comparisonHeaders.japan}" class="text-right">${displayComparisonAmount(item.jp, 'JPY')}</td>
-                                <td data-label="${comparisonHeaders.japan} ${ratioLabel}" class="text-right">${item.jpRate}</td>
-                                <td data-label="${differenceLabel}" class="${difference.className} text-right">${difference.text}</td>
-                            </tr>
-                        `;
-                    }).join('')}
-                </tbody>
-            </table>
-        </div>
-        <div class="comparison-note">${t(comparisonNoteKey, comparisonNoteValue ? [comparisonNoteValue] : [])}</div>
+            </tbody>
+        </table>
+        ${comparisonCurrency === 'native' ? '' : `
+            <p class="comparison-legend" aria-hidden="true">
+                <span class="amount-better">✓ ${t('results.japan_better')}</span>
+                <span class="amount-worse">✕ ${t('results.japan_worse')}</span>
+            </p>
+        `}
+        <p class="comparison-note">${t(comparisonNoteKey, comparisonNoteValue ? [comparisonNoteValue] : [])}</p>
     `;
 }
 
-function availableShareCharts(charts = []) {
-    return charts.map(chart => {
-        const chartInstance = chartInstances[chart.canvasId];
-        const datasets = chartInstance?.data?.datasets;
-        if (!chartInstance || !datasets?.length || datasets.some(row => row.amount < 0)) {
-            return null;
-        }
-
-        return {
-            ...chart,
-            names: datasets.map(dataset => dataset.name),
-            values: datasets.map(dataset => dataset.amount),
-            percentages: datasets.map(dataset => dataset.percentage),
-            colors: datasets.map(dataset => dataset.backgroundColor)
-        };
-    }).filter(Boolean);
+function shareChart(taxInfo) {
+    const shares = incomeShares(taxInfo);
+    return {
+        names: shares.map(share => share.name),
+        percentages: shares.map(share => share.percentage),
+        colors: shares.map(share => SHARE_IMAGE_COLORS[share.item])
+    };
 }
 
 function drawShareVerticalStack(ctx, chart, x, y, width, height) {
@@ -924,7 +673,7 @@ function drawShareCharts(ctx, charts, x, y, width, height) {
 function drawShareCard(payload) {
     const width = 1200;
     const rowHeight = 58;
-    const charts = availableShareCharts(payload.charts);
+    const charts = payload.charts;
     const chartBlockHeight = charts.length ? 510 : 0;
     const tableHeaderY = 225 + chartBlockHeight;
     const firstRowY = 270 + chartBlockHeight;
@@ -1013,7 +762,7 @@ function buildSummarySharePayload(country) {
 
     const currency = country === 'japan' ? 'JPY' : 'TWD';
     const titleKey = country === 'japan' ? 'results.japan_title' : 'results.taiwan_title';
-    const rows = summaryRowsForTaxInfo(taxInfo, currency).map(row => {
+    const rows = summaryRowsForTaxInfo(taxInfo).map(row => {
         const amount = formatMoney(row.amount, currency);
         return {
             summary: row.summary || row.key === 'results.total_deductions',
@@ -1033,11 +782,7 @@ function buildSummarySharePayload(country) {
             { label: t('results.amount'), x: 760, align: 'right', maxWidth: 360 },
             { label: t('results.ratio'), x: 1080, align: 'right', maxWidth: 140 }
         ],
-        charts: [
-            {
-                canvasId: country === 'japan' ? 'jp-chart' : 'tw-chart'
-            }
-        ],
+        charts: [shareChart(taxInfo)].filter(chart => chart.names.length),
         rows
     };
 }
@@ -1066,14 +811,7 @@ function buildComparisonSharePayload() {
             { label: t('results.japan'), x: 790, align: 'right', maxWidth: 210 },
             { label: t('results.difference'), x: 1080, align: 'right', maxWidth: 240 }
         ],
-        charts: [
-            {
-                canvasId: 'tw-chart'
-            },
-            {
-                canvasId: 'jp-chart'
-            }
-        ],
+        charts: [shareChart(twTax), shareChart(jpTax)].filter(chart => chart.names.length),
         rows: comparisonRows.map(([label, twAmount, jpAmount, summary]) => {
             const tw = convertedAmount(twAmount, 'TWD');
             const jp = convertedAmount(jpAmount, 'JPY');
@@ -1103,7 +841,7 @@ function openShareModal(target) {
     const html = `
         <div class="share-preview">
             <img src="${dataUrl}" alt="${escapeHtml(t('share.generated_alt'))}">
-            <a class="share-download" href="${dataUrl}" download="${escapeHtml(fileName)}">${t('share.download')}</a>
+            <a class="button" href="${dataUrl}" download="${escapeHtml(fileName)}">${t('share.download')}</a>
         </div>
     `;
     document.getElementById('share-modal').dataset.target = target;
@@ -1118,65 +856,29 @@ function bindEvents() {
         });
     }
 
-    document.addEventListener('click', event => {
-        const bracketButton = event.target.closest('[data-bracket-index]');
-        if (bracketButton) {
-            openBracketModal(Number(bracketButton.getAttribute('data-bracket-index')));
+    document.getElementById('income-form').addEventListener('submit', event => event.preventDefault());
+
+    document.addEventListener('change', event => {
+        if (event.target.name === 'profile') {
+            currentProfileId = event.target.value;
+        } else if (event.target.name === 'comparison-currency') {
+            comparisonCurrency = event.target.value;
+        } else {
             return;
         }
-
-        const closeButton = event.target.closest('[data-modal-close]');
-        if (closeButton) {
-            const modal = closeButton.closest('.modal-root');
-            if (modal) {
-                closeModal(modal.id);
-            }
-            return;
-        }
-
-        const profileButton = event.target.closest('[data-profile-option]');
-        if (profileButton) {
-            currentProfileId = profileButton.getAttribute('data-profile-option');
-            renderProfileOptions();
-            calculateAndDisplay();
-            return;
-        }
-
-        const currencyButton = event.target.closest('[data-comparison-currency]');
-        if (currencyButton) {
-            comparisonCurrency = currencyButton.getAttribute('data-comparison-currency');
-            calculateAndDisplay();
-            return;
-        }
-
-        const shareButton = event.target.closest('[data-share-target]');
-        if (shareButton) {
-            openShareModal(shareButton.getAttribute('data-share-target'));
-            return;
-        }
-
-        const button = event.target.closest('[data-detail-toggle]');
-        if (!button) return;
-
-        const country = button.getAttribute('data-detail-toggle');
-        openCalculationModal(country);
+        calculateAndDisplay();
     });
 
-    document.addEventListener('keydown', event => {
-        if (event.key !== 'Escape') return;
+    document.addEventListener('click', event => {
+        const button = event.target.closest('[data-bracket-index], [data-share-target], [data-detail-toggle]');
+        if (!button) return;
 
-        if (!document.getElementById('bracket-modal')?.hidden) {
-            closeModal('bracket-modal');
-            return;
-        }
-
-        if (!document.getElementById('calculation-modal')?.hidden) {
-            closeModal('calculation-modal');
-            return;
-        }
-
-        if (!document.getElementById('share-modal')?.hidden) {
-            closeModal('share-modal');
+        if (button.dataset.bracketIndex) {
+            openBracketModal(Number(button.dataset.bracketIndex));
+        } else if (button.dataset.shareTarget) {
+            openShareModal(button.dataset.shareTarget);
+        } else {
+            openCalculationModal(button.dataset.detailToggle);
         }
     });
 }
@@ -1188,9 +890,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.error('翻譯檔載入失敗:', error);
     }
 
-    updateActiveLanguage();
-    updatePageLanguage();
+    renderSources();
     bindEvents();
+    addLightDismissFallback();
+
+    // Browsers may restore earlier choices on reload
+    currentProfileId = document.querySelector('[name="profile"]:checked').value;
+    comparisonCurrency = document.querySelector('[name="comparison-currency"]:checked').value;
 
     updateExchangeRateDisplay();
     calculateAndDisplay();
