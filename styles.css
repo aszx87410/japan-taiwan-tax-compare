@@ -538,11 +538,11 @@ body.modal-open {
     text-align: left;
 }
 
-.amount-positive {
+.amount-worse {
     color: #dc2626;
 }
 
-.amount-negative {
+.amount-better {
     color: #16a34a;
 }
 

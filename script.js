@@ -666,7 +666,7 @@ function updateComparisonTable(twTax, jpTax) {
         return formatMoney(converted.amount, converted.currency);
     }
 
-    function comparisonDifference(twAmount, jpAmount) {
+    function comparisonDifference(twAmount, jpAmount, higherIsBetter = false) {
         if (comparisonCurrency === 'native') {
             return {
                 value: null,
@@ -678,10 +678,11 @@ function updateComparisonTable(twTax, jpTax) {
         const tw = convertedAmount(twAmount, 'TWD').amount;
         const jp = convertedAmount(jpAmount, 'JPY').amount;
         const diff = jp - tw;
+        const japanIsBetter = higherIsBetter ? diff > 0 : diff < 0;
         return {
             value: diff,
             text: formatMoney(diff, comparisonCurrency),
-            className: diff > 0 ? 'amount-positive' : 'amount-negative'
+            className: diff === 0 ? 'amount-neutral' : japanIsBetter ? 'amount-better' : 'amount-worse'
         };
     }
 
@@ -735,6 +736,7 @@ function updateComparisonTable(twTax, jpTax) {
             jp: jpTax.netIncome,
             twRate: formatRate(twTax.netIncome, twIncome),
             jpRate: formatRate(jpTax.netIncome, jpTax.totalIncome),
+            higherIsBetter: true,
             summary: true
         }
     ];
@@ -797,7 +799,7 @@ function updateComparisonTable(twTax, jpTax) {
                 </thead>
                 <tbody>
                     ${comparisons.map(item => {
-                        const difference = comparisonDifference(item.tw, item.jp);
+                        const difference = comparisonDifference(item.tw, item.jp, item.higherIsBetter);
                         return `
                             <tr class="${item.summary ? 'summary-row' : ''}">
                                 <td data-label="${t('results.category')}">${item.name}</td>
