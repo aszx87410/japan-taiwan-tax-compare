@@ -185,7 +185,9 @@
             perCapita: 5000,
             nonTaxableSingleIncome: 450000,
             nonTaxableBaseWithDependents: 310000,
-            nonTaxableMultiplier: 350000
+            nonTaxableMultiplier: 350000,
+            adjustmentBasicDifference: 50000,
+            adjustmentIncomeLimit: 25000000
         },
         health: {
             tokyoRate: 0.0985,
@@ -614,7 +616,10 @@
         const residentIncomeLevy = isResidentTaxExempt
             ? 0
             : roundCurrency(residentTaxableIncome * JP_TAX.residentTax.incomeRate);
-        const personalDeductionDifference = (basicDeduction - residentBasicDeduction) + (spouseDeduction - residentSpouseDeduction);
+        // Local Tax Act art. 37 and 314-6: the basic deduction part is a fixed 50,000 JPY, not the actual gap.
+        const personalDeductionDifference = salaryIncome <= JP_TAX.residentTax.adjustmentIncomeLimit
+            ? JP_TAX.residentTax.adjustmentBasicDifference + (spouseDeduction - residentSpouseDeduction)
+            : 0;
         const adjustmentDeduction = isResidentTaxExempt
             ? 0
             : calculateResidentAdjustmentDeduction(residentTaxableIncome, personalDeductionDifference);
@@ -719,7 +724,7 @@
                         : makeCalcRow('details.jp_resident_spouse_deduction', residentSpouseDeduction, 'subtract', '0'),
                     makeCalcRow('details.jp_resident_taxable_income', residentTaxableIncome, 'result', `floor(${formatNumber(salaryIncome)} - ${formatNumber(socialInsurance)} - ${formatNumber(residentBasicDeduction)} - ${formatNumber(residentSpouseDeduction)}, 1,000)`),
                     makeCalcRow('details.jp_resident_income_levy', residentIncomeLevy, 'base', isResidentTaxExempt ? '' : `${formatNumber(residentTaxableIncome)} x ${formatPercent(JP_TAX.residentTax.incomeRate)}`, isResidentTaxExempt ? 'details.notes.jp_resident_exempt' : undefined),
-                    makeCalcRow('details.jp_resident_adjustment', adjustmentDeduction, 'subtract', `personal deduction difference ${formatNumber(personalDeductionDifference)}`),
+                    makeCalcRow('details.jp_resident_adjustment', adjustmentDeduction, 'subtract', `personal deduction difference ${formatNumber(personalDeductionDifference)}`, adjustmentDeduction > 0 ? 'details.notes.jp_resident_adjustment' : undefined),
                     makeCalcRow('details.jp_resident_per_capita', residentPerCapita, 'add', '', isResidentTaxExempt ? 'details.notes.jp_resident_exempt' : 'details.notes.jp_resident_per_capita'),
                     makeCalcRow('details.resident_tax', residentTax, 'result', `${formatNumber(residentIncomeLevy)} - ${formatNumber(adjustmentDeduction)} + ${formatNumber(residentPerCapita)}`)
                 ]),
