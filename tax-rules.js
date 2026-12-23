@@ -224,6 +224,16 @@
         1150000, 1210000, 1270000, 1330000, 1390000
     ];
 
+    // Grades 44-49: the official upper limit is not the midpoint to the next grade.
+    const JP_HEALTH_UPPER_LIMITS = {
+        1030000: 1055000,
+        1090000: 1115000,
+        1150000: 1175000,
+        1210000: 1235000,
+        1270000: 1295000,
+        1330000: 1355000
+    };
+
     const JP_PENSION_GRADES = [
         88000, 98000, 104000, 110000, 118000, 126000, 134000, 142000, 150000,
         160000, 170000, 180000, 190000, 200000, 220000, 240000, 260000, 280000,
@@ -301,9 +311,9 @@
         return grades[grades.length - 1];
     }
 
-    function resolveStandardMonthly(monthlyIncome, grades) {
+    function resolveStandardMonthly(monthlyIncome, grades, upperLimits = {}) {
         for (let index = 0; index < grades.length - 1; index += 1) {
-            const upperBoundary = (grades[index] + grades[index + 1]) / 2;
+            const upperBoundary = upperLimits[grades[index]] ?? (grades[index] + grades[index + 1]) / 2;
             if (monthlyIncome < upperBoundary) {
                 return grades[index];
             }
@@ -591,7 +601,7 @@
         const healthPensionThreshold = JP_TAX.employeeSocialInsurance.shortTimeMonthlyWageThreshold;
         const healthPensionCovered = monthlyIncome >= healthPensionThreshold;
         const healthStandardMonthly = healthPensionCovered
-            ? resolveStandardMonthly(monthlyIncome, JP_HEALTH_GRADES)
+            ? resolveStandardMonthly(monthlyIncome, JP_HEALTH_GRADES, JP_HEALTH_UPPER_LIMITS)
             : 0;
         const pensionStandardMonthly = healthPensionCovered
             ? resolveStandardMonthly(monthlyIncome, JP_PENSION_GRADES)
