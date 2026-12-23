@@ -24,7 +24,7 @@ test('Taiwan 114 exemptions, standard and salary deductions and first preschool 
 test('Taiwan 114 progressive tax agrees with the MOF schedule at each boundary', () => {
     // Add 97,000 + 131,000 + 218,000 back to a single filer’s taxable amount.
     for (const [taxable, tax] of [
-        [0, 0], [9, 0], [10, 1], [590000, 29500], [590100, 29512],
+        [0, 0], [9, 0], [10, 0], [19, 0], [20, 1], [365192, 18259], [590000, 29500], [590100, 29512],
         [1330000, 118300], [1330100, 118320], [2660000, 384300],
         [2660100, 384330], [4980000, 1080300], [4980100, 1080340]
     ]) {
@@ -106,5 +106,20 @@ test('tax, premiums, net, breakdown and annual salary reconcile in all household
                 if (gross === 0) assert.equal(r.totalDeduction, 0);
             }
         }
+    }
+});
+
+test('zero and minimum tax bases show the correct rate and active bracket', () => {
+    for (const [result, key, taxable, rate] of [
+        [calculateJapanTax(1200000), 'details.jp_base_income_tax', 0, '0.00%'],
+        [calculateJapanTax(1883000), 'details.jp_base_income_tax', 1000, '5.00%'],
+        [calculateTaiwanTax(446000), 'details.income_tax', 0, '5.00%']
+    ]) {
+        const row = result.sections.flatMap(section => section.rows).find(r => r.labelKey === key);
+        assert.equal(result.meta.taxableIncome, taxable);
+        assert.ok(row.formula.includes(rate));
+        const active = row.bracketTable.rows.filter(r => r.active);
+        assert.equal(active.length, rate === '0.00%' ? 0 : 1);
+        if (active.length) assert.equal(active[0].cells[1], rate);
     }
 });

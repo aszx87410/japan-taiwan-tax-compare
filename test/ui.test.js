@@ -77,3 +77,39 @@ test('each official source and calculation row has a translation in every langua
         }
     }
 });
+
+test('half a yen at a salary boundary and half a basis point round consistently', () => {
+    for (const locale of Object.keys(dictionary)) {
+        const { fields, run } = ui(locale);
+        fields['jpy-income'].value = locale === 'en' ? '5,131,999.5' : '513.19995';
+        fields['jpy-income'].input();
+        assert.equal(run('latestTaxResults.japan.totalIncome'), 5132000);
+        assert.equal(run('latestTaxResults.japan.incomeTax'), 126093);
+        fields['twd-income'].value = locale === 'en' ? '720000' : '72';
+        fields['twd-income'].input();
+        assert.equal(run('formatRate(12636, 720000)'), '1.76%');
+        assert.equal(run('percentage(12636, 720000)'), 1.76);
+        assert.equal(run('buildSummarySharePayload("taiwan").rows[3].cells[2]'), '1.76%');
+    }
+});
+
+test('FX refresh also updates an open calculation and share preview', async () => {
+    const { fields, run } = ui('en');
+    fields['jpy-income'].value = '10000000';
+    run(`
+        document.getElementById('calculation-modal').hidden = false;
+        document.getElementById('calculation-modal').dataset = { country: 'taiwan' };
+        document.getElementById('share-modal').hidden = false;
+        document.getElementById('share-modal').dataset = { target: 'comparison' };
+        let refreshedIncome, refreshedTitle, closed;
+        openCalculationModal = country => { refreshedIncome = latestTaxResults[country].totalIncome; };
+        openShareModal = target => { refreshedTitle = target + shareSubtitle(); };
+        closeModal = id => { closed = id; };
+    `);
+    assert.ok(run('shareSubtitle()').includes(dictionary.en.main.default_rate));
+    await run('fetchExchangeRate()');
+    assert.equal(run('refreshedIncome'), 2200000);
+    assert.equal(run('closed'), 'bracket-modal');
+    assert.equal(run('refreshedTitle'), 'comparison' + run('shareSubtitle()'));
+    assert.ok(!run('refreshedTitle').includes(dictionary.en.main.default_rate));
+});

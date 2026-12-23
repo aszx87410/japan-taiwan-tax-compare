@@ -158,10 +158,12 @@ function formatMoney(amount, currency) {
 
 // Round the converted side once, preserving ties at decimal exchange rates.
 function convertIncome(amount, fromCurrency) {
-    const decimals = String(EXCHANGE_RATE).split('.')[1]?.length || 0;
-    const scale = 10 ** decimals;
-    const rate = Math.round(EXCHANGE_RATE * scale);
-    return Math.round(fromCurrency === 'JPY' ? amount * rate / scale : amount * scale / rate);
+    const [integer, fraction = ''] = String(EXCHANGE_RATE).split('.');
+    const scale = 10n ** BigInt(fraction.length);
+    const rate = BigInt(integer + fraction);
+    const [factor, divisor] = fromCurrency === 'JPY' ? [rate, scale] : [scale, rate];
+    const rounded = (BigInt(Math.abs(amount)) * factor + divisor / 2n) / divisor;
+    return Math.sign(amount) * Number(rounded);
 }
 
 function formatTwdConversion(amountInJpy) {
@@ -184,9 +186,13 @@ function convertedAmount(amount, fromCurrency, mode = comparisonCurrency) {
     return { amount, currency: fromCurrency };
 }
 
+function percentage(amount, income) {
+    if (!income) return 0;
+    return Math.sign(amount) * Math.round(Math.abs(amount) * 10000 / income) / 100;
+}
+
 function formatRate(numerator, denominator) {
-    if (!denominator) return '0.00%';
-    return `${(numerator / denominator * 100).toFixed(2)}%`;
+    return `${percentage(numerator, denominator).toFixed(2)}%`;
 }
 
 function escapeHtml(value) {
@@ -263,7 +269,7 @@ async function fetchExchangeRate() {
         const response = await fetch('https://api.exchangerate-api.com/v4/latest/JPY');
         const data = await response.json();
         const rate = data?.rates?.TWD;
-        if (!Number.isFinite(rate) || rate <= 0) throw new Error('Invalid API response');
+        if (!Number.isFinite(rate) || rate <= 0 || String(rate).includes('e')) throw new Error('Invalid API response');
         EXCHANGE_RATE = rate;
         usingDefaultRate = false;
     } catch (error) {
@@ -273,6 +279,15 @@ async function fetchExchangeRate() {
     }
     updateExchangeRateDisplay();
     calculateAndDisplay();
+
+    // A user may already have opened a calculation while the rate was loading.
+    const calculation = document.getElementById('calculation-modal');
+    const share = document.getElementById('share-modal');
+    if (calculation?.hidden === false) {
+        closeModal('bracket-modal');
+        openCalculationModal(calculation.dataset.country);
+    }
+    if (share?.hidden === false) openShareModal(share.dataset.target);
 }
 
 function updateExchangeRateDisplay() {
@@ -285,14 +300,25 @@ function updateExchangeRateDisplay() {
     }
 }
 
+// Shift the decimal point as text before rounding to whole dollars or yen.
+// For example, 513.19995 in ten-thousands is exactly 5,131,999.5.
+function parseIncome(text) {
+    const value = text.trim();
+    if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)?(?:\.\d*)?$/.test(value)) return 0;
+    const [whole, fraction = ''] = value.replaceAll(',', '').split('.');
+    const digits = getInputUnitScale() === 1 ? 0 : 4;
+    const units = whole + fraction.padEnd(digits, '0').slice(0, digits);
+    const rounded = Number(units) + (fraction[digits] >= '5' ? 1 : 0);
+    return Number.isSafeInteger(rounded) ? rounded : 0;
+}
+
 function calculateAndDisplay() {
     // The last edited currency is authoritative across profile and FX changes.
     const jpy = document.getElementById('jpy-income');
     const twd = document.getElementById('twd-income');
     const fromJpy = incomeCurrency === 'JPY';
     const input = fromJpy ? jpy : twd;
-    const value = Math.round(Number(input.value.trim().replaceAll(',', '')) * getInputUnitScale());
-    const original = Number.isSafeInteger(value) && value > 0 ? value : 0;
+    const original = parseIncome(input.value);
     const converted = convertIncome(original, incomeCurrency);
     (fromJpy ? twd : jpy).value = formatInputValue(converted);
     const twdIncome = fromJpy ? converted : original;
@@ -457,6 +483,7 @@ function openCalculationModal(country) {
     activeBracketTables = [];
     const currency = country === 'japan' ? 'JPY' : 'TWD';
     const titleKey = country === 'japan' ? 'results.japan_title' : 'results.taiwan_title';
+    document.getElementById('calculation-modal').dataset.country = country;
     openModal('calculation-modal', t('details.modal_title', [t(titleKey)]), renderCalculationSections(taxInfo, currency));
 }
 
@@ -481,7 +508,7 @@ function openBracketModal(index) {
                 </tbody>
             </table>
         </div>
-        <p class="bracket-note">${t('brackets.highlight_note')}</p>
+        <p class="bracket-note">${t(table.rows.some(row => row.active) ? 'brackets.highlight_note' : 'brackets.no_active')}</p>
     `;
     openModal('bracket-modal', t(table.titleKey), html);
 }
@@ -548,10 +575,7 @@ function updatePieChart(canvasId, taxInfo, income, currency) {
             { key: 'results.employment_insurance', amount: taxInfo.employmentInsurance }
         ];
 
-    const percentages = rows.map(row => {
-        const ratio = income ? (row.amount / income * 100).toFixed(2) : '0.00';
-        return Number(ratio);
-    });
+    const percentages = rows.map(row => percentage(row.amount, income));
     const names = rows.map(row => t(row.key));
     const colors = ['#2563eb', '#e11d48', '#f59e0b', '#10b981', '#7c3aed', '#f97316'];
 
@@ -978,7 +1002,7 @@ function shareSubtitle() {
     return t('share.subtitle', [
         t(`profiles.${currentProfileId}`),
         String(EXCHANGE_RATE)
-    ]);
+    ]) + (usingDefaultRate ? t('main.default_rate') : '');
 }
 
 function buildSummarySharePayload(country) {
@@ -1080,6 +1104,7 @@ function openShareModal(target) {
             <a class="share-download" href="${dataUrl}" download="${escapeHtml(fileName)}">${t('share.download')}</a>
         </div>
     `;
+    document.getElementById('share-modal').dataset.target = target;
     openModal('share-modal', t('share.modal_title', [payload.title]), html);
 }
 

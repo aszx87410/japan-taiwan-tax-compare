@@ -26,16 +26,18 @@ https://aszx87410.github.io/japan-taiwan-tax-compare/
 
 ## Assumptions
 
-- 採台日 2025 年所得稅、東京 23 區 2026 年度住民稅及兩地 2026 年 4 月保費年化試算。假設全年受僱、無獎金、配偶無收入，僅計本人保費。日本所得稅與住民稅均用這筆年化保費估算扣除額。結果用於比較，實際申報須按當年實繳額及個人條件計算。
-- 假設配偶無收入。
+- 採台日 2025 年所得稅、東京 23 區 2026 年度住民稅及兩地 2026 年 4 月保費年化試算。假設一般成年居民全年受僱、無獎金，配偶未滿 70 歲、同一生計且無收入，僅計本人保費。日本所得稅與住民稅均用這筆年化保費估算扣除額。結果用於比較，實際申報須按當年實繳額及個人條件計算。
+- 假設配偶未滿 70 歲、同一生計且無收入。
 - 以 2026 年 4 月短工時情境估算。月薪未達 88,000 日圓時不計健保及厚生年金。這項薪資條件於 2026 年 10 月撤除。
 
 ## Official sources
 
 - 財政部：114 年度綜合所得稅免稅額、扣除額與課稅級距: https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=e6bfc90ed42e42ccbcd83be96e331afc
+- 財政部｜稅款解繳作業辦法第 5 條（角以下免收）: https://law-out.mof.gov.tw/LawContent.aspx?id=FL051526
 - 所得稅法第 17 條（幼兒學前特別扣除）: https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340003
 - 財政部：114 年度每人基本生活所需費用: https://www.dot.gov.tw/singlehtml/ch26?cntId=7e174aba28b34a4b8df93cadadef6ec9
 - 衛生福利部中央健康保險署：一般保險費計算公式: https://www.nhi.gov.tw/ch/cp-3277-6c895-2588-1.html
+- 健保署｜115 年一般受僱者健保費負擔金額表: https://www.nhi.gov.tw/ch/cp-19418-9eefb-2576-1.html
 - 健保署｜在學工讀生健保加保說明: https://www.nhi.gov.tw/ch/cp-7678-9b5bd-3255-1.html
 - 衛生福利部中央健康保險署：115 年 1 月 1 日起投保金額分級表: https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html
 - 勞動部勞工保險局：勞工保險保險費率與負擔比例: https://www.bli.gov.tw/0005478.htm
@@ -62,4 +64,4 @@ https://aszx87410.github.io/japan-taiwan-tax-compare/
 - 日本年金機構：厚生年金保險料額表: https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20150515-01.html
 - 厚生勞動省：令和 8 年度雇用保險料率: https://www.mhlw.go.jp/content/001692566.pdf
 - 勞動保險費徵收法施行規則第 60 條（逐次代扣）: https://laws.e-gov.go.jp/law/347M50002000008
-- 通貨法第 3 條（支付尾數處理）: https://laws.e-gov.go.jp/law/362AC0000000042
+- 厚生勞動省｜雇用保險費薪資代扣與尾數處理: https://www.mhlw.go.jp/new-info/kobetu/roudou/gyousei/hoken/kakikata/dl/keizoku-20.pdf

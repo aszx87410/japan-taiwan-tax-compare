@@ -26,16 +26,18 @@ https://aszx87410.github.io/japan-taiwan-tax-compare/en.html
 
 ## Assumptions
 
-- Uses 2025 income tax rules, FY2026 resident tax in Tokyo’s 23 wards and annualized April 2026 premiums in both countries. Assumes full-year employment, no bonuses, no spouse income and employee-only premiums. Both Japanese tax bases deduct the estimated annual premiums. For filing, use actual payments for the tax year and individual circumstances.
-- Spouse income is assumed to be 0.
+- Uses 2025 income tax rules, FY2026 resident tax in Tokyo’s 23 wards and annualized April 2026 premiums in both countries. Assumes adult residents employed all year, no bonuses and employee-only premiums. A spouse is under 70, shares the household and has no income. Both Japanese tax bases deduct the estimated annual premiums. For filing, use actual payments for the tax year and individual circumstances.
+- Assumes a spouse under 70 sharing the household with no income.
 - For the April 2026 short-time worker scenario, monthly pay under ¥88,000 excludes health and pension coverage. The wage test was abolished in October 2026.
 
 ## Official sources
 
 - Ministry of Finance: 2025 income tax exemptions, deductions, and brackets filed in 2026: https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=e6bfc90ed42e42ccbcd83be96e331afc
+- MOF · Tax collection regulations, Art. 5 (whole TWD): https://law-out.mof.gov.tw/LawContent.aspx?id=FL051526
 - Income Tax Act, Art. 17 (preschool deduction): https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340003
 - Ministry of Finance: 2025 basic living expense per person: https://www.dot.gov.tw/singlehtml/ch26?cntId=7e174aba28b34a4b8df93cadadef6ec9
 - National Health Insurance Administration: general premium formula: https://www.nhi.gov.tw/ch/cp-3277-6c895-2588-1.html
+- NHIA · 2026 employee monthly premiums: https://www.nhi.gov.tw/ch/cp-19418-9eefb-2576-1.html
 - NHIA · Insurance for students working part time: https://www.nhi.gov.tw/ch/cp-7678-9b5bd-3255-1.html
 - National Health Insurance Administration: insured payroll bracket table from Jan. 1, 2026: https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html
 - Bureau of Labor Insurance: labor insurance premium rate and employee share: https://www.bli.gov.tw/0005478.htm
@@ -62,4 +64,4 @@ https://aszx87410.github.io/japan-taiwan-tax-compare/en.html
 - Japan Pension Service: employees' pension premium table: https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20150515-01.html
 - Ministry of Health, Labour and Welfare: 2026 employment insurance rates: https://www.mhlw.go.jp/content/001692566.pdf
 - Labor Insurance Collection Regulations · Art. 60 (per payday): https://laws.e-gov.go.jp/law/347M50002000008
-- Currency Act · Art. 3 (rounding payments): https://laws.e-gov.go.jp/law/362AC0000000042
+- MHLW · Employment insurance withholding and rounding: https://www.mhlw.go.jp/new-info/kobetu/roudou/gyousei/hoken/kakikata/dl/keizoku-20.pdf

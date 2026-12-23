@@ -26,16 +26,18 @@ https://aszx87410.github.io/japan-taiwan-tax-compare/ja.html
 
 ## Assumptions
 
-- 両国の2025年分の所得税、東京23区の2026年度住民税、両国の2026年4月分の保険料を年換算した比較です。通年勤務、賞与なし、配偶者の所得なし、本人分の保険料のみとします。日本の両税の社会保険料控除にもこの年換算額を使用します。申告時は対象年の実際の支払額と個別の条件を確認してください。
-- 配偶者の所得は0と仮定します。
+- 両国の2025年分の所得税、東京23区の2026年度住民税、両国の2026年4月分の保険料を年換算した比較です。成人の居住者で通年勤務、賞与なし、配偶者は70歳未満、同一生計で所得なし、本人分の保険料のみとします。日本の両税の社会保険料控除にもこの年換算額を使用します。申告時は対象年の実際の支払額と個別の条件を確認してください。
+- 配偶者は70歳未満、同一生計で所得なしとします。
 - 2026年4月の短時間労働者を想定し、月額88,000円未満では健保・厚生年金を計上しません。この賃金要件は2026年10月に撤廃されました。
 
 ## Official sources
 
 - 財政部：114年度総合所得税の免税額、控除額、税率表: https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=e6bfc90ed42e42ccbcd83be96e331afc
+- 財政部｜税金納付規則第5条（1台湾ドル未満切り捨て）: https://law-out.mof.gov.tw/LawContent.aspx?id=FL051526
 - 所得税法第17条（就学前児童の控除）: https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340003
 - 財政部：114年度の1人あたり基本生活費: https://www.dot.gov.tw/singlehtml/ch26?cntId=7e174aba28b34a4b8df93cadadef6ec9
 - 衛生福利部中央健康保険署：一般保険料の計算式: https://www.nhi.gov.tw/ch/cp-3277-6c895-2588-1.html
+- 健保署｜2026年の被用者保険料負担額表: https://www.nhi.gov.tw/ch/cp-19418-9eefb-2576-1.html
 - 健保署｜学生アルバイトの加入例: https://www.nhi.gov.tw/ch/cp-7678-9b5bd-3255-1.html
 - 衛生福利部中央健康保険署：115年1月1日以降の保険料算定等級表: https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html
 - 労働部労工保険局：労工保険料率と負担割合: https://www.bli.gov.tw/0005478.htm
@@ -62,4 +64,4 @@ https://aszx87410.github.io/japan-taiwan-tax-compare/ja.html
 - 日本年金機構：厚生年金保険料額表: https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20150515-01.html
 - 厚生労働省：令和8年度雇用保険料率: https://www.mhlw.go.jp/content/001692566.pdf
 - 労働保険徴収法施行規則第60条（賃金からの控除）: https://laws.e-gov.go.jp/law/347M50002000008
-- 通貨の単位及び貨幣の発行等に関する法律第3条（端数計算）: https://laws.e-gov.go.jp/law/362AC0000000042
+- 厚生労働省｜雇用保険被保険者からの雇用保険料の控除方法: https://www.mhlw.go.jp/new-info/kobetu/roudou/gyousei/hoken/kakikata/dl/keizoku-20.pdf

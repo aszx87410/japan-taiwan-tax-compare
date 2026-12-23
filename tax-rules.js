@@ -34,6 +34,11 @@
         },
         {
             country: 'taiwan',
+            labelKey: 'sources.tw_rounding',
+            url: 'https://law-out.mof.gov.tw/LawContent.aspx?id=FL051526'
+        },
+        {
+            country: 'taiwan',
             labelKey: 'sources.tw_incometaxlaw',
             url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340003'
         },
@@ -46,6 +51,11 @@
             country: 'taiwan',
             labelKey: 'sources.tw_nhi_formula',
             url: 'https://www.nhi.gov.tw/ch/cp-3277-6c895-2588-1.html'
+        },
+        {
+            country: 'taiwan',
+            labelKey: 'sources.tw_nhi_employee',
+            url: 'https://www.nhi.gov.tw/ch/cp-19418-9eefb-2576-1.html'
         },
         {
             country: 'taiwan',
@@ -179,8 +189,8 @@
         },
         {
             country: 'japan',
-            labelKey: 'sources.jp_currency',
-            url: 'https://laws.e-gov.go.jp/law/362AC0000000042'
+            labelKey: 'sources.jp_employment_rounding',
+            url: 'https://www.mhlw.go.jp/new-info/kobetu/roudou/gyousei/hoken/kakikata/dl/keizoku-20.pdf'
         }
     ];
 
@@ -390,19 +400,17 @@
     }
 
     function calculateQuickTax(taxableIncome, brackets) {
-        if (taxableIncome <= 0) {
-            return {
-                tax: 0,
-                rate: 0,
-                quickDeduction: 0,
-                bracket: brackets[0]
-            };
+        const bracket = brackets.find(item => taxableIncome >= item.min && taxableIncome <= item.max);
+        if (!bracket) {
+            // The NTA schedule starts at 1,000 yen. A zero tax base has no band.
+            return { tax: 0, rate: 0, quickDeduction: 0, bracket: null };
         }
 
-        const bracket = brackets.find(item => taxableIncome <= item.max) || brackets[brackets.length - 1];
-        const tax = taxableIncome * Math.round(bracket.rate * 100) / 100 - bracket.quickDeduction;
+        // Taiwan drops amounts below NT$1. Japan's base is already in whole
+        // thousands of yen, so these integer-percent rates yield whole yen.
+        const tax = Math.floor(taxableIncome * Math.round(bracket.rate * 100) / 100) - bracket.quickDeduction;
         return {
-            tax: roundCurrency(tax),
+            tax,
             rate: bracket.rate,
             quickDeduction: bracket.quickDeduction,
             bracket
@@ -503,7 +511,7 @@
             columns: ['brackets.grade', 'brackets.monthly_amount'],
             rows: grades.map((grade, index) => ({
                 active: grade === activeValue,
-                cells: [index < firstGrade ? "–" : String(index - firstGrade + 1), formatNumber(grade)]
+                cells: [index < firstGrade ? '–' : String(index - firstGrade + 1), formatNumber(grade)]
             }))
         };
     }
@@ -606,7 +614,7 @@
                 makeSection('details.sections.tw_income_tax_title', 'details.sections.tw_income_tax_intro', [
                     makeCalcRow('details.taxable_income', taxableIncome, 'base', ''),
                     withBracketTable(
-                        makeCalcRow('details.income_tax', incomeTax, 'result', `${formatNumber(taxableIncome)} x ${formatPercent(incomeTaxResult.rate)} - ${formatNumber(incomeTaxResult.quickDeduction)}`),
+                        makeCalcRow('details.income_tax', incomeTax, 'result', `floor(${formatNumber(taxableIncome)} × ${formatPercent(incomeTaxResult.rate)} − ${formatNumber(incomeTaxResult.quickDeduction)})`),
                         makeIncomeTaxBracketTable('brackets.tw_income_tax_title', TW_TAX.brackets, incomeTaxResult.bracket)
                     )
                 ]),
@@ -641,7 +649,7 @@
                 makeRow('details.tw_preschool_deduction', preschoolDeduction, profile.childrenUnder6 ? `${formatNumber(TW_TAX.preschoolDeductionFirstChild)} x ${profile.childrenUnder6}` : '0'),
                 makeRow('details.tw_basic_living_extra', basicLivingExtraDeduction, `max(0, ${formatNumber(basicLivingTotal)} - ${formatNumber(basicLivingComparison)})`),
                 makeRow('details.taxable_income', taxableIncome, taxableFormula),
-                makeRow('details.income_tax', incomeTax, `${formatNumber(taxableIncome)} x ${formatPercent(incomeTaxResult.rate)} - ${formatNumber(incomeTaxResult.quickDeduction)}`),
+                makeRow('details.income_tax', incomeTax, `floor(${formatNumber(taxableIncome)} × ${formatPercent(incomeTaxResult.rate)} − ${formatNumber(incomeTaxResult.quickDeduction)})`),
                 makeRow('details.tw_health_insurance', healthInsurance, `${formatNumber(healthBase)} x ${formatPercent(TW_TAX.health.rate)} x ${formatPercent(TW_TAX.health.employeeShare)} → ${formatNumber(healthMonthly)} × 12`),
                 makeRow('details.tw_labor_insurance', laborInsurance, `${formatNumber(laborBase)} x ${formatPercent(TW_TAX.labor.rate)} x ${formatPercent(TW_TAX.labor.employeeShare)} → ${formatNumber(laborMonthly)} × 12`),
                 makeRow('details.tw_employment_insurance', employmentInsurance, `${formatNumber(laborBase)} x ${formatPercent(TW_TAX.employment.rate)} x ${formatPercent(TW_TAX.employment.employeeShare)} → ${formatNumber(employmentMonthly)} × 12`),
@@ -724,6 +732,10 @@
         const adjustmentDeduction = isResidentTaxExempt
             ? 0
             : calculateResidentAdjustmentDeduction(residentTaxableIncome, personalDeductionDifference);
+        const adjustmentFormula = !adjustmentDeduction ? '0'
+            : residentTaxableIncome <= 2000000
+                ? `min(${formatNumber(personalDeductionDifference)}, ${formatNumber(residentTaxableIncome)}) × 5%`
+                : `max((${formatNumber(personalDeductionDifference)} − (${formatNumber(residentTaxableIncome)} − 2,000,000)) × 5%, 2,500)`;
         const residentPerCapita = isResidentTaxExempt ? 0 : JP_TAX.residentTax.perCapita;
         // Local Tax Act suppl. art. 3-3: no income levy up to the limit, and above it the levy cannot exceed the excess.
         const residentLevyAfterAdjustment = Math.max(0, residentIncomeLevy - adjustmentDeduction);
@@ -842,7 +854,7 @@
                         : makeCalcRow('details.jp_resident_spouse_deduction', residentSpouseDeduction, 'subtract', '0'),
                     makeCalcRow('details.jp_resident_taxable_income', residentTaxableIncome, 'result', `floor(max(0, ${formatNumber(salaryIncome)} - ${formatNumber(socialInsurance)} - ${formatNumber(residentBasicDeduction)} - ${formatNumber(residentSpouseDeduction)}), 1,000)`),
                     makeCalcRow('details.jp_resident_income_levy', residentIncomeLevy, 'base', isResidentTaxExempt ? '' : `${formatNumber(residentTaxableIncome)} x ${formatPercent(JP_TAX.residentTax.incomeRate)}`, isResidentTaxExempt ? 'details.notes.jp_resident_exempt' : undefined),
-                    makeCalcRow('details.jp_resident_adjustment', adjustmentDeduction, 'subtract', `personal deduction difference ${formatNumber(personalDeductionDifference)}`, adjustmentDeduction > 0 ? 'details.notes.jp_resident_adjustment' : undefined),
+                    makeCalcRow('details.jp_resident_adjustment', adjustmentDeduction, 'subtract', adjustmentFormula, adjustmentDeduction > 0 ? 'details.notes.jp_resident_adjustment' : undefined),
                     ...(residentLevyRelief > 0
                         ? [makeCalcRow('details.jp_resident_levy_relief', residentLevyRelief, 'subtract', `${formatNumber(residentLevyAfterAdjustment)} - max(0, ${formatNumber(salaryIncome)} - ${formatNumber(residentIncomeLevyLimit)})`, 'details.notes.jp_resident_levy_relief')]
                         : []),
@@ -895,7 +907,7 @@
                 makeRow('details.jp_resident_spouse_deduction', residentSpouseDeduction, profile.spouse ? 'spouse income assumed 0' : '0'),
                 makeRow('details.jp_resident_taxable_income', residentTaxableIncome, `floor(max(0, ${formatNumber(salaryIncome)} - ${formatNumber(socialInsurance)} - ${formatNumber(residentBasicDeduction)} - ${formatNumber(residentSpouseDeduction)}), 1,000)`),
                 makeRow('details.jp_resident_income_levy', residentIncomeLevy, isResidentTaxExempt ? 'non-taxable threshold' : `${formatNumber(residentTaxableIncome)} x ${formatPercent(JP_TAX.residentTax.incomeRate)}`),
-                makeRow('details.jp_resident_adjustment', adjustmentDeduction, `personal deduction difference ${formatNumber(personalDeductionDifference)}`),
+                makeRow('details.jp_resident_adjustment', adjustmentDeduction, adjustmentFormula),
                 makeRow('details.jp_resident_levy_relief', residentLevyRelief, residentLevyRelief > 0 ? 'income levy limit' : '0'),
                 makeRow('details.jp_resident_rounding', residentRounding, roundingFormula),
                 makeRow('details.jp_resident_per_capita', residentPerCapita, isResidentTaxExempt ? 'non-taxable threshold' : '4,000 resident tax + 1,000 forest environment tax'),

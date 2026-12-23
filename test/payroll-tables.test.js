@@ -35,14 +35,21 @@ const labor = [
     [45800, 1053, 92]
 ];
 
-// NHIA 115, https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html
+// NHIA 115, monthly insured pay and employee-only share.
+// https://www.nhi.gov.tw/ch/cp-19418-9eefb-2576-1.html
 const nhi = [
-    29500, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900,
-    45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800,
-    72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100,
-    115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000, 156400, 162800,
-    169200, 175600, 182000, 189500, 197000, 204500, 212000, 219500, 228200, 236900,
-    245600, 254300, 263000, 273000, 283000, 293000, 303000, 313000
+    [29500, 458], [30300, 470], [31800, 493], [33300, 516], [34800, 540],
+    [36300, 563], [38200, 592], [40100, 622], [42000, 651], [43900, 681],
+    [45800, 710], [48200, 748], [50600, 785], [53000, 822], [55400, 859],
+    [57800, 896], [60800, 943], [63800, 990], [66800, 1036], [69800, 1083],
+    [72800, 1129], [76500, 1187], [80200, 1244], [83900, 1301], [87600, 1359],
+    [92100, 1428], [96600, 1498], [101100, 1568], [105600, 1638], [110100, 1708],
+    [115500, 1791], [120900, 1875], [126300, 1959], [131700, 2043], [137100, 2126],
+    [142500, 2210], [147900, 2294], [150000, 2327], [156400, 2426], [162800, 2525],
+    [169200, 2624], [175600, 2724], [182000, 2823], [189500, 2939], [197000, 3055],
+    [204500, 3172], [212000, 3288], [219500, 3404], [228200, 3539], [236900, 3674],
+    [245600, 3809], [254300, 3944], [263000, 4079], [273000, 4234], [283000, 4389],
+    [293000, 4544], [303000, 4700], [313000, 4855]
 ];
 
 // https://www.kyoukaikenpo.or.jp/assets/R8_13tokyo.pdf
@@ -114,11 +121,11 @@ test('all Taiwan labor and employment employee shares match the full-month table
 
 test('Taiwan NHI uses all 58 grades and rounds the employee share monthly', () => {
     let previous = 0;
-    for (const base of nhi) {
+    for (const [base, premium] of nhi) {
         for (const gross of [previous * 12 + 1, base * 12]) {
             const result = calculateTaiwanTax(gross);
             assert.equal(result.meta.healthBase, base);
-            assert.equal(result.healthInsurance, Math.floor((base * 1551 + 50000) / 100000) * 12);
+            assert.equal(result.healthInsurance, premium * 12);
         }
         previous = base;
     }
@@ -144,6 +151,8 @@ test('Tokyo health, support and pension match all covered table rows at both end
 });
 
 test('employment withholding rounds each monthly payment, including extra yen', () => {
+    // MHLW, section 20, 雇用保険被保険者からの雇用保険料の控除方法.
+    assert.equal(calculateJapanTax(255940 * 12).employmentInsurance, 1280 * 12);
     // At 200,100 yen the employee share is exactly 1,000.50 yen.
     for (const extra of [0, 1, 5, 11, 12]) {
         assert.equal(calculateJapanTax(200100 * 12 + extra).employmentInsurance, 12000 + extra);

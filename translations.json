@@ -16,7 +16,7 @@
         },
         {
           "question": "資料年度是什麼？",
-          "answer": "採台日 2025 年所得稅、東京 23 區 2026 年度住民稅及兩地 2026 年 4 月保費年化試算。假設全年受僱、無獎金、配偶無收入，僅計本人保費。日本所得稅與住民稅均用這筆年化保費估算扣除額。結果用於比較，實際申報須按當年實繳額及個人條件計算。"
+          "answer": "採台日 2025 年所得稅、東京 23 區 2026 年度住民稅及兩地 2026 年 4 月保費年化試算。假設一般成年居民全年受僱、無獎金，配偶未滿 70 歲、同一生計且無收入，僅計本人保費。日本所得稅與住民稅均用這筆年化保費估算扣除額。結果用於比較，實際申報須按當年實繳額及個人條件計算。"
         },
         {
           "question": "可以比較哪些身份情境？",
@@ -99,7 +99,7 @@
         "tw_taxable_title": "1. 先算台灣課稅所得",
         "tw_taxable_intro": "從年收入開始，先扣掉免稅額、標準扣除額、薪資特別扣除、幼兒學前特別扣除與基本生活費差額，得到真正拿去套所得稅級距的課稅所得。",
         "tw_income_tax_title": "2. 再算台灣所得稅",
-        "tw_income_tax_intro": "用課稅所得對照官方速算公式：課稅所得乘上稅率，再扣掉累進差額。",
+        "tw_income_tax_intro": "課稅所得乘上稅率，減掉累進差額，未滿新台幣 1 元的部分捨去。",
         "tw_insurance_title": "3. 再算台灣健保、勞保與就保",
         "tw_insurance_intro": "以年薪除以 12 判定級距。假設正薪資者全年參加健保、勞保與就保，低於最低工資採部分工時級距。每項本人月保費分別四捨五入至元，不含眷屬。零薪資不計保費。",
         "tw_net_title": "4. 合計台灣扣除與稅後收入",
@@ -128,7 +128,7 @@
         "jp_basic_deduction": "採國稅廳令和 7 年分基礎控除表。",
         "jp_resident_basic_deduction": "依東京都住民税基礎控除。",
         "jp_resident_adjustment": "合計所得不超過 2,500 萬日圓時，基礎控除差額固定為 5 萬日圓，另加配偶控除差額。",
-        "spouse_no_income": "假設配偶無收入。",
+        "spouse_no_income": "假設配偶未滿 70 歲、同一生計且無收入。",
         "jp_resident_exempt": "所得未超過住民稅非課稅門檻。",
         "jp_resident_levy_relief": "所得割不超過門檻以上的所得。",
         "jp_resident_per_capita": "住民税均等割 4,000 日圓 + 森林環境稅 1,000 日圓。",
@@ -193,11 +193,12 @@
       "jp_spouse_title": "日本所得稅配偶控除級距",
       "jp_income_tax_title": "日本所得稅速算級距",
       "jp_resident_basic_title": "日本住民稅基礎控除級距",
-      "jp_resident_spouse_title": "日本住民稅配偶控除級距"
+      "jp_resident_spouse_title": "日本住民稅配偶控除級距",
+      "no_active": "本項金額為零，沒有適用的級距。"
     },
     "sources": {
       "title": "資料來源",
-      "note": "採台日 2025 年所得稅、東京 23 區 2026 年度住民稅及兩地 2026 年 4 月保費年化試算。假設全年受僱、無獎金、配偶無收入，僅計本人保費。日本所得稅與住民稅均用這筆年化保費估算扣除額。結果用於比較，實際申報須按當年實繳額及個人條件計算。",
+      "note": "採台日 2025 年所得稅、東京 23 區 2026 年度住民稅及兩地 2026 年 4 月保費年化試算。假設一般成年居民全年受僱、無獎金，配偶未滿 70 歲、同一生計且無收入，僅計本人保費。日本所得稅與住民稅均用這筆年化保費估算扣除額。結果用於比較，實際申報須按當年實繳額及個人條件計算。",
       "taiwan": "台灣",
       "japan": "日本",
       "tw_income_tax": "財政部：114 年度綜合所得稅免稅額、扣除額與課稅級距",
@@ -230,7 +231,9 @@
       "jp_childrate": "兒童家庭廳｜子育支援金制度",
       "jp_legalhealth": "健康保險法第 156、161 條（費率合計與分擔）",
       "jp_emplrule": "勞動保險費徵收法施行規則第 60 條（逐次代扣）",
-      "jp_currency": "通貨法第 3 條（支付尾數處理）"
+      "tw_rounding": "財政部｜稅款解繳作業辦法第 5 條（角以下免收）",
+      "jp_employment_rounding": "厚生勞動省｜雇用保險費薪資代扣與尾數處理",
+      "tw_nhi_employee": "健保署｜115 年一般受僱者健保費負擔金額表"
     },
     "footer": {
       "github": "GitHub 網址"
@@ -260,7 +263,7 @@
         },
         {
           "question": "データの年度はいつですか？",
-          "answer": "両国の2025年分の所得税、東京23区の2026年度住民税、両国の2026年4月分の保険料を年換算した比較です。通年勤務、賞与なし、配偶者の所得なし、本人分の保険料のみとします。日本の両税の社会保険料控除にもこの年換算額を使用します。申告時は対象年の実際の支払額と個別の条件を確認してください。"
+          "answer": "両国の2025年分の所得税、東京23区の2026年度住民税、両国の2026年4月分の保険料を年換算した比較です。成人の居住者で通年勤務、賞与なし、配偶者は70歳未満、同一生計で所得なし、本人分の保険料のみとします。日本の両税の社会保険料控除にもこの年換算額を使用します。申告時は対象年の実際の支払額と個別の条件を確認してください。"
         },
         {
           "question": "どの世帯条件を比較できますか？",
@@ -343,7 +346,7 @@
         "tw_taxable_title": "1. 台湾の課税所得を計算",
         "tw_taxable_intro": "年収から免税額、標準控除、給与所得特別控除、幼児就学前特別控除、基本生活費差額を差し引き、所得税率を適用する課税所得を求めます。",
         "tw_income_tax_title": "2. 台湾の所得税を計算",
-        "tw_income_tax_intro": "課税所得に公式の速算式を適用し、税率を掛けた後に累進差額を差し引きます。",
+        "tw_income_tax_intro": "課税所得に税率を掛け、累進差額を差し引き、1台湾ドル未満を切り捨てます。",
         "tw_insurance_title": "3. 台湾の健康保険、労工保険、就業保険を計算",
         "tw_insurance_intro": "年収の12分の1で等級を判定します。給与があれば通年加入とし、最低賃金未満は短時間労働者の労保等級を適用。本人分のみ、各月の各保険料を台湾ドル単位で四捨五入し、給与ゼロなら保険料なしとします。",
         "tw_net_title": "4. 台湾の控除合計と手取りを計算",
@@ -372,7 +375,7 @@
         "jp_basic_deduction": "国税庁の令和7年分の基礎控除を使用します。",
         "jp_resident_basic_deduction": "東京都の住民税基礎控除に基づきます。",
         "jp_resident_adjustment": "合計所得金額2,500万円以下では基礎控除の差額を5万円とし、配偶者控除の差額を加算します。",
-        "spouse_no_income": "配偶者の所得は0と仮定します。",
+        "spouse_no_income": "配偶者は70歳未満、同一生計で所得なしとします。",
         "jp_resident_exempt": "所得が住民税の非課税限度額以下です。",
         "jp_resident_levy_relief": "所得割は限度額を超える所得まで。",
         "jp_resident_per_capita": "住民税均等割 4,000円 + 森林環境税 1,000円。",
@@ -437,11 +440,12 @@
       "jp_spouse_title": "日本所得税配偶者控除区分",
       "jp_income_tax_title": "日本所得税速算表",
       "jp_resident_basic_title": "日本住民税基礎控除区分",
-      "jp_resident_spouse_title": "日本住民税配偶者控除区分"
+      "jp_resident_spouse_title": "日本住民税配偶者控除区分",
+      "no_active": "この金額はゼロのため、該当する等級・区分はありません。"
     },
     "sources": {
       "title": "情報源",
-      "note": "両国の2025年分の所得税、東京23区の2026年度住民税、両国の2026年4月分の保険料を年換算した比較です。通年勤務、賞与なし、配偶者の所得なし、本人分の保険料のみとします。日本の両税の社会保険料控除にもこの年換算額を使用します。申告時は対象年の実際の支払額と個別の条件を確認してください。",
+      "note": "両国の2025年分の所得税、東京23区の2026年度住民税、両国の2026年4月分の保険料を年換算した比較です。成人の居住者で通年勤務、賞与なし、配偶者は70歳未満、同一生計で所得なし、本人分の保険料のみとします。日本の両税の社会保険料控除にもこの年換算額を使用します。申告時は対象年の実際の支払額と個別の条件を確認してください。",
       "taiwan": "台湾",
       "japan": "日本",
       "tw_income_tax": "財政部：114年度総合所得税の免税額、控除額、税率表",
@@ -474,7 +478,9 @@
       "jp_childrate": "こども家庭庁｜子ども・子育て支援金制度",
       "jp_legalhealth": "健康保険法第156条・第161条（保険料額と負担）",
       "jp_emplrule": "労働保険徴収法施行規則第60条（賃金からの控除）",
-      "jp_currency": "通貨の単位及び貨幣の発行等に関する法律第3条（端数計算）"
+      "tw_rounding": "財政部｜税金納付規則第5条（1台湾ドル未満切り捨て）",
+      "jp_employment_rounding": "厚生労働省｜雇用保険被保険者からの雇用保険料の控除方法",
+      "tw_nhi_employee": "健保署｜2026年の被用者保険料負担額表"
     },
     "footer": {
       "github": "GitHub リンク"
@@ -504,7 +510,7 @@
         },
         {
           "question": "Which data year does it use?",
-          "answer": "Uses 2025 income tax rules, FY2026 resident tax in Tokyo’s 23 wards and annualized April 2026 premiums in both countries. Assumes full-year employment, no bonuses, no spouse income and employee-only premiums. Both Japanese tax bases deduct the estimated annual premiums. For filing, use actual payments for the tax year and individual circumstances."
+          "answer": "Uses 2025 income tax rules, FY2026 resident tax in Tokyo’s 23 wards and annualized April 2026 premiums in both countries. Assumes adult residents employed all year, no bonuses and employee-only premiums. A spouse is under 70, shares the household and has no income. Both Japanese tax bases deduct the estimated annual premiums. For filing, use actual payments for the tax year and individual circumstances."
         },
         {
           "question": "Which household scenarios are supported?",
@@ -546,7 +552,7 @@
       "pension_insurance": "Pension Insurance",
       "pension_labor_insurance": "Labor/pension",
       "employment_insurance": "Employment insurance",
-      "jp_health_insurance": "Health incl. child support levy",
+      "jp_health_insurance": "Health + child levy",
       "social_insurance": "Social Insurance",
       "total_deductions": "Taxes and premiums",
       "comparison_title": "Tax Comparison",
@@ -565,7 +571,7 @@
       "comparison_note_twd": "Comparing in TWD. The Japan income is about {}.",
       "comparison_note_jpy": "Comparing in JPY. The Taiwan income is about {}.",
       "comparison_note_native": "No currency conversion is applied; Taiwan stays in TWD and Japan stays in JPY, so the difference is not compared.",
-      "health_comparison": "Health (Japan incl. child levy)"
+      "health_comparison": "Health (JP incl. levy)"
     },
     "details": {
       "show": "Show calculation details",
@@ -587,7 +593,7 @@
         "tw_taxable_title": "1. Calculate Taiwan taxable income",
         "tw_taxable_intro": "Start from annual income, then subtract exemptions, standard deduction, salary special deduction, preschool child deduction, and the basic living expense difference.",
         "tw_income_tax_title": "2. Calculate Taiwan income tax",
-        "tw_income_tax_intro": "Apply the official quick formula: taxable income times the rate, minus the progressive quick deduction.",
+        "tw_income_tax_intro": "Multiply taxable income by the rate, subtract the quick deduction and round down to whole TWD.",
         "tw_insurance_title": "3. Calculate Taiwan health, labor, and employment insurance",
         "tw_insurance_intro": "Annual pay divided by 12 determines grades. Positive pay assumes full-year enrollment, with part-time labor grades below minimum wage. Round each employee premium monthly to whole TWD, excluding dependents. Zero pay assumes no premiums.",
         "tw_net_title": "4. Sum Taiwan deductions and net income",
@@ -616,7 +622,7 @@
         "jp_basic_deduction": "Uses the NTA basic deduction for 2025.",
         "jp_resident_basic_deduction": "Based on Tokyo resident tax basic deduction.",
         "jp_resident_adjustment": "For income up to ¥25 million, use a fixed ¥50,000 basic difference plus the spouse deduction difference.",
-        "spouse_no_income": "Spouse income is assumed to be 0.",
+        "spouse_no_income": "Assumes a spouse under 70 sharing the household with no income.",
         "jp_resident_exempt": "Income is at or below the resident tax exemption threshold.",
         "jp_resident_levy_relief": "Capped at income above the limit.",
         "jp_resident_per_capita": "4,000 JPY resident per-capita tax + 1,000 JPY forest environment tax.",
@@ -681,11 +687,12 @@
       "jp_spouse_title": "Japan income tax spouse deduction brackets",
       "jp_income_tax_title": "Japan income tax quick brackets",
       "jp_resident_basic_title": "Japan resident tax basic deduction brackets",
-      "jp_resident_spouse_title": "Japan resident tax spouse deduction brackets"
+      "jp_resident_spouse_title": "Japan resident tax spouse deduction brackets",
+      "no_active": "No bracket applies to this zero amount."
     },
     "sources": {
       "title": "Sources",
-      "note": "Uses 2025 income tax rules, FY2026 resident tax in Tokyo’s 23 wards and annualized April 2026 premiums in both countries. Assumes full-year employment, no bonuses, no spouse income and employee-only premiums. Both Japanese tax bases deduct the estimated annual premiums. For filing, use actual payments for the tax year and individual circumstances.",
+      "note": "Uses 2025 income tax rules, FY2026 resident tax in Tokyo’s 23 wards and annualized April 2026 premiums in both countries. Assumes adult residents employed all year, no bonuses and employee-only premiums. A spouse is under 70, shares the household and has no income. Both Japanese tax bases deduct the estimated annual premiums. For filing, use actual payments for the tax year and individual circumstances.",
       "taiwan": "Taiwan",
       "japan": "Japan",
       "tw_income_tax": "Ministry of Finance: 2025 income tax exemptions, deductions, and brackets filed in 2026",
@@ -718,7 +725,9 @@
       "jp_childrate": "Children and Families Agency · Child support levy",
       "jp_legalhealth": "Health Insurance Act · Arts. 156 and 161",
       "jp_emplrule": "Labor Insurance Collection Regulations · Art. 60 (per payday)",
-      "jp_currency": "Currency Act · Art. 3 (rounding payments)"
+      "tw_rounding": "MOF · Tax collection regulations, Art. 5 (whole TWD)",
+      "jp_employment_rounding": "MHLW · Employment insurance withholding and rounding",
+      "tw_nhi_employee": "NHIA · 2026 employee monthly premiums"
     },
     "footer": {
       "github": "GitHub Repository"
