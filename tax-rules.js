@@ -184,6 +184,7 @@
             incomeRate: 0.10,
             perCapita: 5000,
             nonTaxableSingleIncome: 450000,
+            incomeLevyLimitBaseWithDependents: 420000,
             nonTaxableBaseWithDependents: 310000,
             nonTaxableMultiplier: 350000
         },
@@ -610,6 +611,9 @@
         const residentNonTaxableThreshold = profile.householdMembers === 1
             ? JP_TAX.residentTax.nonTaxableSingleIncome
             : JP_TAX.residentTax.nonTaxableMultiplier * profile.householdMembers + JP_TAX.residentTax.nonTaxableBaseWithDependents;
+        const residentIncomeLevyLimit = profile.householdMembers === 1
+            ? JP_TAX.residentTax.nonTaxableSingleIncome
+            : JP_TAX.residentTax.nonTaxableMultiplier * profile.householdMembers + JP_TAX.residentTax.incomeLevyLimitBaseWithDependents;
         const isResidentTaxExempt = salaryIncome <= residentNonTaxableThreshold;
         const residentIncomeLevy = isResidentTaxExempt
             ? 0
@@ -619,7 +623,12 @@
             ? 0
             : calculateResidentAdjustmentDeduction(residentTaxableIncome, personalDeductionDifference);
         const residentPerCapita = isResidentTaxExempt ? 0 : JP_TAX.residentTax.perCapita;
-        const residentTax = Math.max(0, residentIncomeLevy - adjustmentDeduction) + residentPerCapita;
+        // Local Tax Act suppl. art. 3-3: no income levy up to the limit, and above it the levy cannot exceed the excess.
+        const residentLevyAfterAdjustment = Math.max(0, residentIncomeLevy - adjustmentDeduction);
+        const residentLevyRelief = Math.max(0, residentLevyAfterAdjustment - Math.max(0, salaryIncome - residentIncomeLevyLimit));
+        const residentTax = residentLevyAfterAdjustment - residentLevyRelief + residentPerCapita;
+        const residentTaxFormula = `${formatNumber(residentIncomeLevy)} - ${formatNumber(adjustmentDeduction)} + ${formatNumber(residentPerCapita)}`
+            + (residentLevyRelief > 0 ? ` - ${formatNumber(residentLevyRelief)}` : '');
         const totalDeduction = incomeTax + residentTax + healthInsurance + pensionInsurance + employmentInsurance;
         const netIncome = Math.max(0, income - totalDeduction);
 
@@ -721,7 +730,10 @@
                     makeCalcRow('details.jp_resident_income_levy', residentIncomeLevy, 'base', isResidentTaxExempt ? '' : `${formatNumber(residentTaxableIncome)} x ${formatPercent(JP_TAX.residentTax.incomeRate)}`, isResidentTaxExempt ? 'details.notes.jp_resident_exempt' : undefined),
                     makeCalcRow('details.jp_resident_adjustment', adjustmentDeduction, 'subtract', `personal deduction difference ${formatNumber(personalDeductionDifference)}`),
                     makeCalcRow('details.jp_resident_per_capita', residentPerCapita, 'add', '', isResidentTaxExempt ? 'details.notes.jp_resident_exempt' : 'details.notes.jp_resident_per_capita'),
-                    makeCalcRow('details.resident_tax', residentTax, 'result', `${formatNumber(residentIncomeLevy)} - ${formatNumber(adjustmentDeduction)} + ${formatNumber(residentPerCapita)}`)
+                    ...(residentLevyRelief > 0
+                        ? [makeCalcRow('details.jp_resident_levy_relief', residentLevyRelief, 'subtract', `${formatNumber(residentLevyAfterAdjustment)} - max(0, ${formatNumber(salaryIncome)} - ${formatNumber(residentIncomeLevyLimit)})`, 'details.notes.jp_resident_levy_relief')]
+                        : []),
+                    makeCalcRow('details.resident_tax', residentTax, 'result', residentTaxFormula)
                 ]),
                 makeSection('details.sections.jp_net_title', 'details.sections.jp_net_intro', [
                     makeCalcRow('details.gross_income', income, 'base', ''),
@@ -765,7 +777,8 @@
                 makeRow('details.jp_resident_income_levy', residentIncomeLevy, isResidentTaxExempt ? 'non-taxable threshold' : `${formatNumber(residentTaxableIncome)} x ${formatPercent(JP_TAX.residentTax.incomeRate)}`),
                 makeRow('details.jp_resident_adjustment', adjustmentDeduction, `personal deduction difference ${formatNumber(personalDeductionDifference)}`),
                 makeRow('details.jp_resident_per_capita', residentPerCapita, isResidentTaxExempt ? 'non-taxable threshold' : '4,000 resident tax + 1,000 forest environment tax'),
-                makeRow('details.resident_tax', residentTax, `${formatNumber(residentIncomeLevy)} - ${formatNumber(adjustmentDeduction)} + ${formatNumber(residentPerCapita)}`),
+                makeRow('details.jp_resident_levy_relief', residentLevyRelief, residentLevyRelief > 0 ? 'income levy limit' : '0'),
+                makeRow('details.resident_tax', residentTax, residentTaxFormula),
                 makeRow('details.total_deductions', totalDeduction, `${formatNumber(incomeTax)} + ${formatNumber(residentTax)} + ${formatNumber(healthInsurance)} + ${formatNumber(pensionInsurance)} + ${formatNumber(employmentInsurance)}`),
                 makeRow('details.net_income', netIncome, `${formatNumber(income)} - ${formatNumber(totalDeduction)}`)
             ],
@@ -778,6 +791,7 @@
                 healthPensionCovered,
                 healthPensionThreshold,
                 residentNonTaxableThreshold,
+                residentIncomeLevyLimit,
                 isResidentTaxExempt
             }
         };
