@@ -257,6 +257,8 @@ body.modal-open {
 
 .title-with-action {
     display: inline-flex;
+    max-width: 100%;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.625rem;
     min-width: 0;
@@ -265,6 +267,7 @@ body.modal-open {
 .title-with-action .section-title,
 .title-with-action .comparison-title {
     margin: 0;
+    white-space: normal;
 }
 
 .details {
@@ -786,16 +789,16 @@ footer {
     }
 
     .profile-btn {
-        flex: 1 1 9rem;
+        flex: 1 1 auto;
     }
 
     .comparison-header {
-        align-items: center;
-        flex-direction: row;
+        align-items: flex-start;
+        flex-wrap: wrap;
     }
 
     .comparison-currency-control {
-        align-self: stretch;
+        flex: 1 1 16rem;
     }
 
     .currency-btn {
@@ -835,6 +838,17 @@ footer {
     .modal-body {
         max-height: calc(92vh - 4.25rem);
         padding: 0 1rem 1rem;
+    }
+}
+
+@media (max-width: 560px) {
+    .profile-switcher {
+        flex-direction: column;
+    }
+
+    .profile-switcher .profile-btn {
+        flex: auto;
+        white-space: normal;
     }
 }
 

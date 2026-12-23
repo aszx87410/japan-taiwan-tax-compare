@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>台日稅務比較計算器</title>
-    <meta name="description" content="2026 台日稅務比較計算器，估算台灣與日本薪資所得的所得稅、住民稅、健保、勞保、厚生年金與雇用保險差異。">
+    <meta name="description" content="比較台灣與日本的稅後薪資，按 2025 年所得稅、東京 2026 年度住民稅及 2026 年 4 月保費試算。">
     <meta name="keywords" content="台日稅務比較,日本所得稅,台灣所得稅,日本住民稅,厚生年金,台灣健保,勞保,稅後收入計算器">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="theme-color" content="#f9fafb">
@@ -20,7 +20,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="台日稅務比較計算器">
     <meta property="og:title" content="台日稅務比較計算器">
-    <meta property="og:description" content="2026 台日稅務比較計算器，估算台灣與日本薪資所得的所得稅、住民稅、健保、勞保、厚生年金與雇用保險差異。">
+    <meta property="og:description" content="比較台灣與日本的稅後薪資，按 2025 年所得稅、東京 2026 年度住民稅及 2026 年 4 月保費試算。">
     <meta property="og:image" content="https://aszx87410.github.io/japan-taiwan-tax-compare/cover.png">
     <meta property="og:url" content="https://aszx87410.github.io/japan-taiwan-tax-compare/">
     <meta property="og:locale" content="zh_TW">
@@ -28,7 +28,7 @@
     <meta property="og:locale:alternate" content="ja_JP">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="台日稅務比較計算器">
-    <meta name="twitter:description" content="2026 台日稅務比較計算器，估算台灣與日本薪資所得的所得稅、住民稅、健保、勞保、厚生年金與雇用保險差異。">
+    <meta name="twitter:description" content="比較台灣與日本的稅後薪資，按 2025 年所得稅、東京 2026 年度住民稅及 2026 年 4 月保費試算。">
     <meta name="twitter:image" content="https://aszx87410.github.io/japan-taiwan-tax-compare/cover.png">
     <script type="application/ld+json">
         {
@@ -38,7 +38,7 @@
               "@type": "WebApplication",
               "@id": "https://aszx87410.github.io/japan-taiwan-tax-compare/#app",
               "name": "台日稅務比較計算器",
-              "description": "2026 台日稅務比較計算器，估算台灣與日本薪資所得的所得稅、住民稅、健保、勞保、厚生年金與雇用保險差異。",
+              "description": "比較台灣與日本的稅後薪資，按 2025 年所得稅、東京 2026 年度住民稅及 2026 年 4 月保費試算。",
               "url": "https://aszx87410.github.io/japan-taiwan-tax-compare/",
               "inLanguage": "zh-TW",
               "applicationCategory": "FinanceApplication",
@@ -61,7 +61,7 @@
                   "name": "這個計算器比較哪些台灣與日本稅務項目？",
                   "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "它估算台灣所得稅、健保、勞保、就業保險，以及日本所得稅、復興特別所得稅、東京住民稅、健康保險、厚生年金與雇用保險。"
+                    "text": "它估算台灣所得稅、健保、勞保、就業保險，以及日本所得稅、復興特別所得稅、東京住民稅、健康保險、子育支援金、厚生年金與雇用保險。"
                   }
                 },
                 {
@@ -69,7 +69,7 @@
                   "name": "資料年度是什麼？",
                   "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "資料以 2026 年可查官方資料為準，實際金額仍以主管機關與個人申報條件為準。"
+                    "text": "採台日 2025 年所得稅、東京 23 區 2026 年度住民稅及兩地 2026 年 4 月保費年化試算。假設一般成年居民全年受僱、無獎金，配偶未滿 70 歲、同一生計且無收入，僅計本人保費。日本所得稅與住民稅均用這筆年化保費估算扣除額。結果用於比較，實際申報須按當年實繳額及個人條件計算。"
                   }
                 },
                 {
@@ -77,7 +77,7 @@
                   "name": "可以比較哪些身份情境？",
                   "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "可以比較單身、結婚沒小孩、結婚有小孩三種情境；配偶假設無收入。"
+                    "text": "可選單身、已婚無子女或已婚有一名 3 歲子女。配偶假設無收入。"
                   }
                 }
               ]
@@ -89,7 +89,7 @@
 <body class="bg-gray-50 text-gray-900">
     <main class="app-shell">
         <h1 class="app-title" data-i18n="main.title">台日稅務計算機</h1>
-        <p class="app-summary" data-i18n="meta.summary">以 2026 年可查官方資料估算台灣與日本薪資所得的稅後收入，包含台灣所得稅、健保、勞保、就保，以及日本所得稅、東京住民稅、健康保險、厚生年金與雇用保險。</p>
+        <p class="app-summary" data-i18n="meta.summary">比較台灣與日本的稅後薪資，按 2025 年所得稅、東京 2026 年度住民稅及 2026 年 4 月保費試算。 它估算台灣所得稅、健保、勞保、就業保險，以及日本所得稅、復興特別所得稅、東京住民稅、健康保險、子育支援金、厚生年金與雇用保險。</p>
 
         <nav class="language-switcher-wrap" aria-label="Language selector">
             <div class="language-switcher">
@@ -121,7 +121,7 @@
                         <input type="text"
                                inputmode="decimal"
                                id="twd-income"
-                               value="202.00"
+                               value="220.00"
                                data-i18n-placeholder="input.twd_placeholder"
                                placeholder="請輸入台幣金額"
                                class="input-control [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
@@ -156,7 +156,7 @@
                         結婚，沒有小孩
                     </button>
                     <button class="lang-btn profile-btn" type="button" role="radio" aria-checked="false" data-profile-option="married_one_child_age_3">
-                        結婚，有小孩
+                        已婚，1 名 3 歲子女
                     </button>
                 </div>
             </div>
@@ -205,7 +205,7 @@
 
         <section id="data-sources" class="panel sources-panel">
             <h2 class="section-title" data-i18n="sources.title">資料來源</h2>
-            <p class="sources-note" data-i18n="sources.note">資料以 2026 年可查官方資料為準，實際金額仍以主管機關與個人申報條件為準。</p>
+            <p class="sources-note" data-i18n="sources.note">採台日 2025 年所得稅、東京 23 區 2026 年度住民稅及兩地 2026 年 4 月保費年化試算。假設一般成年居民全年受僱、無獎金，配偶未滿 70 歲、同一生計且無收入，僅計本人保費。日本所得稅與住民稅均用這筆年化保費估算扣除額。結果用於比較，實際申報須按當年實繳額及個人條件計算。</p>
             <ul id="sources-list" class="sources-list"></ul>
         </section>
     </main>
