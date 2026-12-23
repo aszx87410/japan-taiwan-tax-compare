@@ -89,6 +89,11 @@
         },
         {
             country: 'japan',
+            labelKey: 'sources.jp_income_adjustment',
+            url: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1411.htm'
+        },
+        {
+            country: 'japan',
             labelKey: 'sources.jp_resident_tax',
             url: 'https://www.tax.metro.tokyo.lg.jp/kazei/kojin_ju.html?referral=a8'
         },
@@ -180,6 +185,10 @@
             { min: 40000000, max: Infinity, rate: 0.45, quickDeduction: 4796000 }
         ],
         reconstructionRate: 0.021,
+        incomeAdjustment: {
+            salaryFloor: 8500000,
+            salaryCap: 10000000
+        },
         residentTax: {
             incomeRate: 0.10,
             perCapita: 5000,
@@ -325,6 +334,13 @@
         if (grossIncome <= 6600000) return grossIncome * 0.2 + 440000;
         if (grossIncome <= 8500000) return grossIncome * 0.1 + 1100000;
         return 1950000;
+    }
+
+    function calculateJapanIncomeAdjustment(grossIncome, profile) {
+        const { salaryFloor, salaryCap } = JP_TAX.incomeAdjustment;
+        if (profile.childrenUnder6 === 0 || grossIncome <= salaryFloor) return 0;
+        // 10%, with fractions of a yen rounded up
+        return Math.ceil((Math.min(grossIncome, salaryCap) - salaryFloor) / 10);
     }
 
     function calculateJapanBasicDeduction(totalIncome) {
@@ -589,7 +605,10 @@
         const socialInsurance = healthInsurance + pensionInsurance + employmentInsurance;
 
         const salaryDeduction = roundCurrency(calculateJapanSalaryDeduction(income));
-        const salaryIncome = Math.max(0, income - salaryDeduction);
+        const incomeAdjustment = calculateJapanIncomeAdjustment(income, profile);
+        const salaryIncome = Math.max(0, income - salaryDeduction - incomeAdjustment);
+        const salaryIncomeFormula = `${formatNumber(income)} - ${formatNumber(salaryDeduction)}`
+            + (incomeAdjustment > 0 ? ` - ${formatNumber(incomeAdjustment)}` : '');
         const basicDeduction = calculateJapanBasicDeduction(salaryIncome);
         const spouseDeduction = calculateJapanSpouseDeduction(salaryIncome, profile);
         const taxableIncome = floorTo(
@@ -646,7 +665,10 @@
                         makeCalcRow('details.jp_salary_deduction', salaryDeduction, 'subtract', '', 'details.notes.jp_salary_deduction'),
                         makeSalaryDeductionTable(income)
                     ),
-                    makeCalcRow('details.jp_salary_income', salaryIncome, 'result', `${formatNumber(income)} - ${formatNumber(salaryDeduction)}`)
+                    ...(incomeAdjustment > 0
+                        ? [makeCalcRow('details.jp_income_adjustment', incomeAdjustment, 'subtract', `(${formatNumber(Math.min(income, JP_TAX.incomeAdjustment.salaryCap))} - ${formatNumber(JP_TAX.incomeAdjustment.salaryFloor)}) x 10%`, 'details.notes.jp_income_adjustment')]
+                        : []),
+                    makeCalcRow('details.jp_salary_income', salaryIncome, 'result', salaryIncomeFormula)
                 ]),
                 makeSection('details.sections.jp_social_title', 'details.sections.jp_social_intro', [
                     healthPensionCovered
@@ -737,7 +759,8 @@
             details: [
                 makeRow('details.gross_income', income, ''),
                 makeRow('details.jp_salary_deduction', salaryDeduction, 'official salary income deduction table'),
-                makeRow('details.jp_salary_income', salaryIncome, `${formatNumber(income)} - ${formatNumber(salaryDeduction)}`),
+                makeRow('details.jp_income_adjustment', incomeAdjustment, incomeAdjustment > 0 ? 'income adjustment deduction' : '0'),
+                makeRow('details.jp_salary_income', salaryIncome, salaryIncomeFormula),
                 makeRow(
                     'details.jp_health_insurance',
                     healthInsurance,

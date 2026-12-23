@@ -43,6 +43,7 @@ https://aszx87410.github.io/japan-taiwan-tax-compare/en.html
 - National Tax Agency: income tax quick calculation table: https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm?ts=20220101111633
 - National Tax Agency: basic deduction: https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm
 - National Tax Agency: 2025 tax reform and salary income deduction: https://www.nta.go.jp/users/gensen/2025kiso/index.htm?s=09
+- National Tax Agency: income amount adjustment deduction: https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1411.htm
 - Tokyo Metropolitan Taxation Bureau: individual resident tax: https://www.tax.metro.tokyo.lg.jp/kazei/kojin_ju.html?referral=a8
 - Japan Health Insurance Association: 2026 prefectural premium rates: https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08/index.html
 - Japan Health Insurance Association: 2026 premium tables: https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/premium_prefectures/r08/index.html
