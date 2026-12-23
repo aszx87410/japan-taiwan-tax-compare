@@ -1,12 +1,6 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
-const vm = require('node:vm');
-
-const context = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'tax-rules.js'), 'utf8'), context);
-const { calculateJapanTax } = context.window.TaxRules;
+const { calculateJapanTax } = require('./rules');
 const family = 'married_one_child_age_3';
 
 test('2025 salary income follows Income Tax Act Appendix 5 at bracket boundaries', () => {
@@ -15,7 +9,7 @@ test('2025 salary income follows Income Tax Act Appendix 5 at bracket boundaries
         [0, 0], [650999, 0], [651000, 1000],
         [1899999, 1249999], [1900000, 1250000], [1903999, 1250000], [1904000, 1252800],
         [3599999, 2437200], [3600000, 2440000], [3603999, 2440000], [3604000, 2443200],
-        [6599999, 4836800], [6600000, 4840000], [8500000, 6550000], [10000000, 8050000]
+        [6599999, 4836800], [6600000, 4840000], [6600001, 4840000], [8499999, 6549999], [8500000, 6550000], [10000000, 8050000]
     ]) {
         const result = calculateJapanTax(gross);
         assert.equal(result.meta.salaryIncome, expected, String(gross));
@@ -52,8 +46,8 @@ test('resident tax handles full exemption, small excesses and uncapped income', 
     assert.equal(calculateJapanTax(2059999, family).residentTax, 0);
     assert.equal(calculateJapanTax(2060000, family).residentTax, 5000);
     assert.equal(calculateJapanTax(1770100, 'married_no_child').residentTax, 5000);
-    // 113,800 less 2,500 in adjustment gives 44,520 and 66,780 before truncation.
-    assert.equal(calculateJapanTax(3004000).residentTax, 44500 + 66700 + 5000);
+    // 113,700 less 2,500 in adjustment gives 44,480 and 66,720 before truncation.
+    assert.equal(calculateJapanTax(3008000).residentTax, 44400 + 66700 + 5000);
 });
 
 test('Tokyo health insurance rounds the payroll share monthly, with half yen down', () => {

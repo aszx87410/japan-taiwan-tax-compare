@@ -2,25 +2,25 @@
   "zh-TW": {
     "meta": {
       "title": "台日稅務比較計算器",
-      "description": "2026 台日稅務比較計算器，估算台灣與日本薪資所得的所得稅、住民稅、健保、勞保、厚生年金與雇用保險差異。",
+      "description": "比較台灣與日本的稅後薪資，按 2025 年所得稅、東京 2026 年度住民稅及 2026 年 4 月保費試算。",
       "keywords": "台日稅務比較,日本所得稅,台灣所得稅,日本住民稅,厚生年金,台灣健保,勞保,稅後收入計算器",
       "site_name": "台日稅務比較計算器",
-      "summary": "以 2026 年可查官方資料估算台灣與日本薪資所得的稅後收入，包含台灣所得稅、健保、勞保、就保，以及日本所得稅、東京住民稅、健康保險、厚生年金與雇用保險。",
+      "summary": "比較台灣與日本的稅後薪資，按 2025 年所得稅、東京 2026 年度住民稅及 2026 年 4 月保費試算。 它估算台灣所得稅、健保、勞保、就業保險，以及日本所得稅、復興特別所得稅、東京住民稅、健康保險、子育支援金、厚生年金與雇用保險。",
       "markdown_title": "台日稅務比較計算器 Markdown 摘要"
     },
     "seo": {
       "faq": [
         {
           "question": "這個計算器比較哪些台灣與日本稅務項目？",
-          "answer": "它估算台灣所得稅、健保、勞保、就業保險，以及日本所得稅、復興特別所得稅、東京住民稅、健康保險、厚生年金與雇用保險。"
+          "answer": "它估算台灣所得稅、健保、勞保、就業保險，以及日本所得稅、復興特別所得稅、東京住民稅、健康保險、子育支援金、厚生年金與雇用保險。"
         },
         {
           "question": "資料年度是什麼？",
-          "answer": "資料以 2026 年可查官方資料為準，實際金額仍以主管機關與個人申報條件為準。"
+          "answer": "採台日 2025 年所得稅、東京 23 區 2026 年度住民稅及兩地 2026 年 4 月保費年化試算。假設全年受僱、無獎金、配偶無收入，僅計本人保費。日本所得稅與住民稅均用這筆年化保費估算扣除額。結果用於比較，實際申報須按當年實繳額及個人條件計算。"
         },
         {
           "question": "可以比較哪些身份情境？",
-          "answer": "可以比較單身、結婚沒小孩、結婚有小孩三種情境；配偶假設無收入。"
+          "answer": "可選單身、已婚無子女或已婚有一名 3 歲子女。配偶假設無收入。"
         }
       ]
     },
@@ -42,7 +42,7 @@
       "label": "身份情境",
       "single": "單身",
       "married_no_child": "結婚，沒有小孩",
-      "married_one_child_age_3": "結婚，有小孩",
+      "married_one_child_age_3": "已婚，1 名 3 歲子女",
       "current": "目前情境：{}"
     },
     "results": {
@@ -58,9 +58,9 @@
       "pension_insurance": "厚生年金",
       "pension_labor_insurance": "勞保/年金",
       "employment_insurance": "就業保險",
-      "jp_health_insurance": "健康保險",
+      "jp_health_insurance": "健保含子育支援金",
       "social_insurance": "社會保險",
-      "total_deductions": "總稅金",
+      "total_deductions": "稅金與保費合計",
       "comparison_title": "稅務比較",
       "taiwan": "台灣",
       "japan": "日本",
@@ -76,7 +76,8 @@
       "not_applicable": "不比較",
       "comparison_note_twd": "目前以台幣比較；日本收入約換算為台幣 {} 萬。",
       "comparison_note_jpy": "目前以日幣比較；台灣收入約換算為日幣 {} 萬。",
-      "comparison_note_native": "目前不做幣值換算；台灣欄維持台幣，日本欄維持日幣，因此差額不比較。"
+      "comparison_note_native": "目前不做幣值換算；台灣欄維持台幣，日本欄維持日幣，因此差額不比較。",
+      "health_comparison": "健保（日本含子育支援金）"
     },
     "details": {
       "show": "查看計算過程",
@@ -100,21 +101,21 @@
         "tw_income_tax_title": "2. 再算台灣所得稅",
         "tw_income_tax_intro": "用課稅所得對照官方速算公式：課稅所得乘上稅率，再扣掉累進差額。",
         "tw_insurance_title": "3. 再算台灣健保、勞保與就保",
-        "tw_insurance_intro": "保險不是用課稅所得，而是用月收入對照投保金額級距。為了和日本同樣只比較本人薪資扣款，健保只計算本人，不加入眷屬加保費。",
+        "tw_insurance_intro": "以年薪除以 12 判定級距。假設正薪資者全年參加健保、勞保與就保，低於最低工資採部分工時級距。每項本人月保費分別四捨五入至元，不含眷屬。零薪資不計保費。",
         "tw_net_title": "4. 合計台灣扣除與稅後收入",
         "tw_net_intro": "把所得稅、健保、勞保與就業保險加總為扣除額，再從總收入扣掉。",
         "jp_salary_title": "1. 先算日本給与所得",
         "jp_salary_intro": "日本薪資先不是直接課稅，而是先用給与所得控除把年收換成給与所得。",
         "jp_social_title": "2. 先算日本社會保險",
-        "jp_social_intro": "健康保險與厚生年金先確認是否達短時間勞工月額 88,000 日圓門檻，達門檻後用標準報酬月額計算；雇用保險用總收入乘上勞工負擔率。這些社會保險會再扣進所得稅與住民税的課稅所得。",
+        "jp_social_intro": "採 2026 年 4 月制度，假設未滿 40 歲且符合其他加保條件。健保與厚生年金按年薪除以 12 判定資格與級距。一般事業雇用保險另假設已加保，每月按 0.5% 代扣。年薪均分 12 次，餘款每月分配 1 日圓。每次代扣尾數 0.5 日圓以下捨去，超過才進位。",
         "jp_income_taxable_title": "3. 算日本所得稅課稅所得",
         "jp_income_taxable_intro": "從給与所得扣掉社會保險、基礎控除與配偶控除，再以 1,000 日圓為單位取整。",
         "jp_income_tax_title": "4. 算日本所得稅與復興特別所得稅",
-        "jp_income_tax_intro": "所得稅本稅用官方速算表，復興特別所得稅再用本稅乘上 2.1%。",
+        "jp_income_tax_intro": "採申報書扣抵源泉扣繳前的稅額。復興特別所得稅為本稅的 2.1%，未滿 1 日圓捨去。未模擬年末調整或補退稅。",
         "jp_resident_title": "5. 算東京住民税",
         "jp_resident_intro": "住民稅有自己的基礎控除與配偶控除。減免後的所得割由都民稅與區民稅按 4 比 6 分攤，再加上均等割與森林環境稅。",
         "jp_net_title": "6. 合計日本扣除與稅後收入",
-        "jp_net_intro": "把所得稅、住民税、健康保險、厚生年金與雇用保險加總，再從總收入扣掉。"
+        "jp_net_intro": "從年薪扣掉所得稅、住民稅及社會保險（含子育支援金）。"
       },
       "notes": {
         "tw_health_base": "依健保 115 年 1 月 1 日起投保金額分級表，由月收入向上取級距；本模型假設為受僱加保者，且只計算本人保費。",
@@ -123,21 +124,22 @@
         "jp_income_adjustment": "有未滿 23 歲扶養親屬。",
         "jp_health_base": "採東京協會健保標準報酬月額，不含介護保險。每月代扣保費的尾數在 0.5 日圓以下捨去，超過才進位。",
         "jp_pension_base": "使用厚生年金標準報酬月額。",
-        "jp_health_pension_not_covered": "月收入低於 88,000 日圓時，本簡化模型視為未達短時間勞工健康保險/厚生年金適用門檻；2026 年 10 月後此賃金要件預定撤廢。",
-        "jp_basic_deduction": "依國稅廳 2026 可用基礎控除表。",
+        "jp_health_pension_not_covered": "以 2026 年 4 月短工時情境估算。月薪未達 88,000 日圓時不計健保及厚生年金。這項薪資條件於 2026 年 10 月撤除。",
+        "jp_basic_deduction": "採國稅廳令和 7 年分基礎控除表。",
         "jp_resident_basic_deduction": "依東京都住民税基礎控除。",
-        "jp_resident_adjustment": "基礎控除差額依法固定 50,000 日圓。",
+        "jp_resident_adjustment": "合計所得不超過 2,500 萬日圓時，基礎控除差額固定為 5 萬日圓，另加配偶控除差額。",
         "spouse_no_income": "假設配偶無收入。",
-        "jp_resident_exempt": "低於住民税非課稅門檻。",
+        "jp_resident_exempt": "所得未超過住民稅非課稅門檻。",
         "jp_resident_levy_relief": "所得割不超過門檻以上的所得。",
         "jp_resident_per_capita": "住民税均等割 4,000 日圓 + 森林環境稅 1,000 日圓。",
-        "jp_resident_rounding": "都民稅與區民稅分別捨去未滿 100 日圓的尾數。"
+        "jp_resident_rounding": "都民稅與區民稅分別捨去未滿 100 日圓的尾數。",
+        "jp_child_support": "2026 年 4 月起，無子女也適用。先把 0.23% 加到健保費率後計算每月個人負擔，再減去未加計支援金時的扣款，避免重複取整。"
       },
       "gross_income": "總收入",
       "taxable_income": "課稅所得",
       "income_tax": "所得稅",
       "resident_tax": "住民稅",
-      "total_deductions": "總稅金",
+      "total_deductions": "稅金與保費合計",
       "net_income": "稅後收入",
       "tw_exemptions": "免稅額",
       "tw_standard_deduction": "標準扣除額",
@@ -169,7 +171,8 @@
       "jp_resident_adjustment": "住民稅調整控除",
       "jp_resident_per_capita": "住民稅均等割與森林環境稅",
       "jp_resident_levy_relief": "所得割非課稅限額減免",
-      "jp_resident_rounding": "所得割捨去的尾數"
+      "jp_resident_rounding": "所得割捨去的尾數",
+      "jp_child_support": "子育支援金增加的扣款"
     },
     "brackets": {
       "range": "級距",
@@ -194,29 +197,40 @@
     },
     "sources": {
       "title": "資料來源",
-      "note": "資料以 2026 年可查官方資料為準，實際金額仍以主管機關與個人申報條件為準。",
+      "note": "採台日 2025 年所得稅、東京 23 區 2026 年度住民稅及兩地 2026 年 4 月保費年化試算。假設全年受僱、無獎金、配偶無收入，僅計本人保費。日本所得稅與住民稅均用這筆年化保費估算扣除額。結果用於比較，實際申報須按當年實繳額及個人條件計算。",
       "taiwan": "台灣",
       "japan": "日本",
       "tw_income_tax": "財政部：114 年度綜合所得稅免稅額、扣除額與課稅級距",
       "tw_basic_living": "財政部：114 年度每人基本生活所需費用",
       "tw_nhi_formula": "衛生福利部中央健康保險署：一般保險費計算公式",
-      "tw_nhi_eligibility": "衛生福利部中央健康保險署：部分工時與受僱者加保規則",
+      "tw_nhi_eligibility": "健保署｜在學工讀生健保加保說明",
       "tw_nhi_grades": "衛生福利部中央健康保險署：115 年 1 月 1 日起投保金額分級表",
       "tw_labor_rate": "勞動部勞工保險局：勞工保險保險費率與負擔比例",
-      "tw_labor_grades": "勞動部勞工保險局：勞工保險投保薪資分級表",
+      "tw_labor_grades": "勞保局｜115 年勞工保險投保薪資分級表",
       "tw_labor_part_time": "勞動部勞工保險局：部分工時勞工投保薪資與加保說明",
       "tw_employment": "勞動部勞工保險局：就業保險保險費",
       "jp_income_tax": "國稅廳：所得稅稅率速算表",
       "jp_basic_deduction": "國稅廳：基礎控除",
-      "jp_salary_deduction": "國稅廳：令和 7 年度稅制改正與給与所得控除",
+      "jp_salary_deduction": "國稅廳｜令和 7 年分給与所得計算表",
       "jp_income_adjustment": "國稅廳：所得金額調整控除",
       "jp_resident_tax": "東京都主税局：個人住民税",
       "jp_health_rate": "全國健康保險協會：令和 8 年度都道府縣保險料率",
-      "jp_health_table": "全國健康保險協會：令和 8 年度保險料額表",
+      "jp_health_table": "協會健保｜令和 8 年度東京保險料額表",
       "jp_social_eligibility": "厚生勞動省：短時間勞工社會保險適用擴大 Q&A",
       "jp_social_threshold_2026": "厚生勞動省：令和 8 年短時間勞工社會保險賃金要件說明",
       "jp_pension": "日本年金機構：厚生年金保險料額表",
-      "jp_employment": "厚生勞動省：令和 8 年度雇用保險料率"
+      "jp_employment": "厚生勞動省：令和 8 年度雇用保險料率",
+      "tw_incometaxlaw": "所得稅法第 17 條（幼兒學前特別扣除）",
+      "tw_payroll": "勞保局｜115 年一般受僱者勞保及就保分擔金額表",
+      "jp_recontax": "國稅廳｜復興特別所得稅",
+      "jp_prepaid": "國稅廳｜所得稅及復興特別所得稅合計",
+      "jp_soctax": "國稅廳｜社會保險料控除",
+      "jp_spouse": "國稅廳｜配偶控除",
+      "jp_levylaw": "地方稅法｜第 20 條之 4 之 2、第 34、37、314 條之 2、314 條之 6 及附則第 3 條之 3",
+      "jp_childrate": "兒童家庭廳｜子育支援金制度",
+      "jp_legalhealth": "健康保險法第 156、161 條（費率合計與分擔）",
+      "jp_emplrule": "勞動保險費徵收法施行規則第 60 條（逐次代扣）",
+      "jp_currency": "通貨法第 3 條（支付尾數處理）"
     },
     "footer": {
       "github": "GitHub 網址"
@@ -232,25 +246,25 @@
   "ja": {
     "meta": {
       "title": "台日税務比較計算機",
-      "description": "2026年の台湾・日本税務比較計算機。給与所得の所得税、住民税、健康保険、労工保険、厚生年金、雇用保険を見積もります。",
+      "description": "台湾と日本の手取りを2025年分の所得税、東京の2026年度住民税、2026年4月分の保険料で比較します。",
       "keywords": "台湾 日本 税務比較,日本 所得税,台湾 所得税,住民税,厚生年金,健康保険,労工保険,手取り計算",
       "site_name": "台日税務比較計算機",
-      "summary": "2026年時点で確認できる公的資料をもとに、台湾と日本の給与所得の手取りを概算します。台湾の所得税・健康保険・労工保険・就業保険、日本の所得税・東京都住民税・健康保険・厚生年金・雇用保険を含みます。",
+      "summary": "台湾と日本の手取りを2025年分の所得税、東京の2026年度住民税、2026年4月分の保険料で比較します。 台湾の所得税、健康保険、労工保険、就業保険と、日本の所得税、復興特別所得税、東京都住民税、健康保険、子ども・子育て支援金、厚生年金、雇用保険を概算します。",
       "markdown_title": "台日税務比較計算機 Markdown サマリー"
     },
     "seo": {
       "faq": [
         {
           "question": "この計算機は台湾と日本のどの税金・保険料を比較しますか？",
-          "answer": "台湾の所得税、健康保険、労工保険、就業保険と、日本の所得税、復興特別所得税、東京都住民税、健康保険、厚生年金、雇用保険を概算します。"
+          "answer": "台湾の所得税、健康保険、労工保険、就業保険と、日本の所得税、復興特別所得税、東京都住民税、健康保険、子ども・子育て支援金、厚生年金、雇用保険を概算します。"
         },
         {
           "question": "データの年度はいつですか？",
-          "answer": "データは2026年時点で確認できる公的資料に基づきます。実際の金額は管轄機関および個別の申告条件によって異なります。"
+          "answer": "両国の2025年分の所得税、東京23区の2026年度住民税、両国の2026年4月分の保険料を年換算した比較です。通年勤務、賞与なし、配偶者の所得なし、本人分の保険料のみとします。日本の両税の社会保険料控除にもこの年換算額を使用します。申告時は対象年の実際の支払額と個別の条件を確認してください。"
         },
         {
           "question": "どの世帯条件を比較できますか？",
-          "answer": "独身、既婚で子どもなし、既婚で子どもありの3条件を比較できます。配偶者の所得は0と仮定します。"
+          "answer": "独身、既婚で子どもなし、既婚で3歳の子ども1人から選べます。配偶者の所得はゼロとします。"
         }
       ]
     },
@@ -272,7 +286,7 @@
       "label": "世帯条件",
       "single": "独身",
       "married_no_child": "既婚、子どもなし",
-      "married_one_child_age_3": "既婚、子どもあり",
+      "married_one_child_age_3": "既婚、子ども1人（3歳）",
       "current": "現在の条件：{}"
     },
     "results": {
@@ -288,9 +302,9 @@
       "pension_insurance": "厚生年金",
       "pension_labor_insurance": "労保/年金",
       "employment_insurance": "就業保険",
-      "jp_health_insurance": "健康保険",
+      "jp_health_insurance": "健保・子育て支援金",
       "social_insurance": "社会保険",
-      "total_deductions": "税金・保険料合計",
+      "total_deductions": "税・保険料合計",
       "comparison_title": "税務比較",
       "taiwan": "台湾",
       "japan": "日本",
@@ -306,7 +320,8 @@
       "not_applicable": "比較なし",
       "comparison_note_twd": "現在は台湾ドルで比較しています。日本の収入は約 {} 万台湾ドルです。",
       "comparison_note_jpy": "現在は日本円で比較しています。台湾の収入は約 {} 万円です。",
-      "comparison_note_native": "現在は通貨換算を行いません。台湾欄は台湾ドル、日本欄は日本円のまま表示するため、差額は比較しません。"
+      "comparison_note_native": "現在は通貨換算を行いません。台湾欄は台湾ドル、日本欄は日本円のまま表示するため、差額は比較しません。",
+      "health_comparison": "健康保険（日本は支援金込み）"
     },
     "details": {
       "show": "計算過程を表示",
@@ -330,21 +345,21 @@
         "tw_income_tax_title": "2. 台湾の所得税を計算",
         "tw_income_tax_intro": "課税所得に公式の速算式を適用し、税率を掛けた後に累進差額を差し引きます。",
         "tw_insurance_title": "3. 台湾の健康保険、労工保険、就業保険を計算",
-        "tw_insurance_intro": "保険料は課税所得ではなく、月収に対応する投保金額・投保薪資の等級で計算します。日本側と同じく本人の給与控除だけを比較するため、健康保険は本人分のみ計算し、扶養家族分は含めません。",
+        "tw_insurance_intro": "年収の12分の1で等級を判定します。給与があれば通年加入とし、最低賃金未満は短時間労働者の労保等級を適用。本人分のみ、各月の各保険料を台湾ドル単位で四捨五入し、給与ゼロなら保険料なしとします。",
         "tw_net_title": "4. 台湾の控除合計と手取りを計算",
         "tw_net_intro": "所得税、健康保険、労工保険、就業保険を合算し、総収入から差し引きます。",
         "jp_salary_title": "1. 日本の給与所得を計算",
         "jp_salary_intro": "日本では年収に直接課税せず、まず給与所得控除を差し引いて給与所得を求めます。",
         "jp_social_title": "2. 日本の社会保険を計算",
-        "jp_social_intro": "健康保険と厚生年金は、まず短時間労働者の月額88,000円の賃金要件を確認し、要件を満たす場合に標準報酬月額で計算します。雇用保険は総収入に労働者負担率を掛けます。社会保険料は所得税・住民税の課税所得から差し引きます。",
+        "jp_social_intro": "2026年4月時点で40歳未満、他の加入条件は満たすと仮定します。年収の12分の1で健保・厚生年金の加入と等級を判定。雇用保険は別途加入を前提に一般の事業の本人負担率0.5%で毎月控除します。年収を12等分した余りは1円ずつ各月に配分し、控除額の端数は50銭以下切り捨て、50銭超切り上げです。",
         "jp_income_taxable_title": "3. 日本の所得税課税所得を計算",
         "jp_income_taxable_intro": "給与所得から社会保険、基礎控除、配偶者控除を差し引き、1,000円単位で切り捨てます。",
         "jp_income_tax_title": "4. 日本の所得税と復興特別所得税を計算",
-        "jp_income_tax_intro": "所得税本税は公式の速算表で計算し、復興特別所得税は本税の 2.1% です。",
+        "jp_income_tax_intro": "源泉徴収税額を差し引く前の税額です。復興特別所得税は基準所得税額の2.1%で、1円未満切り捨て。年末調整や納付・還付額は計算しません。",
         "jp_resident_title": "5. 東京都の住民税を計算",
         "jp_resident_intro": "住民税には独自の基礎控除と配偶者控除があります。減額後の所得割を都民税と区民税に4対6で分け、均等割と森林環境税を加えます。",
         "jp_net_title": "6. 日本の控除合計と手取りを計算",
-        "jp_net_intro": "所得税、住民税、健康保険、厚生年金、雇用保険を合算し、総収入から差し引きます。"
+        "jp_net_intro": "年収から所得税、住民税、子ども・子育て支援金を含む社会保険料を差し引きます。"
       },
       "notes": {
         "tw_health_base": "115年1月1日以降の健康保険投保金額等級表に基づき、月収から上位等級を選びます。本モデルは雇用者として加入している前提で、本人分のみ計算します。",
@@ -353,21 +368,22 @@
         "jp_income_adjustment": "23歳未満の扶養親族あり。",
         "jp_health_base": "協会けんぽ東京支部の標準報酬月額を使用し、介護保険は含めません。毎月の給与から控除する保険料の端数は50銭以下を切り捨て、50銭を超える場合は切り上げます。",
         "jp_pension_base": "厚生年金の標準報酬月額を使用します。",
-        "jp_health_pension_not_covered": "月収が88,000円未満の場合、この簡易モデルでは短時間労働者の健康保険・厚生年金の適用要件を満たさないものとして扱います。2026年10月以降、この賃金要件は撤廃予定です。",
-        "jp_basic_deduction": "2026年に使用可能な国税庁の基礎控除表に基づきます。",
+        "jp_health_pension_not_covered": "2026年4月の短時間労働者を想定し、月額88,000円未満では健保・厚生年金を計上しません。この賃金要件は2026年10月に撤廃されました。",
+        "jp_basic_deduction": "国税庁の令和7年分の基礎控除を使用します。",
         "jp_resident_basic_deduction": "東京都の住民税基礎控除に基づきます。",
-        "jp_resident_adjustment": "基礎控除の差額は法定で50,000円です。",
+        "jp_resident_adjustment": "合計所得金額2,500万円以下では基礎控除の差額を5万円とし、配偶者控除の差額を加算します。",
         "spouse_no_income": "配偶者の所得は0と仮定します。",
-        "jp_resident_exempt": "住民税の非課税基準以下です。",
+        "jp_resident_exempt": "所得が住民税の非課税限度額以下です。",
         "jp_resident_levy_relief": "所得割は限度額を超える所得まで。",
         "jp_resident_per_capita": "住民税均等割 4,000円 + 森林環境税 1,000円。",
-        "jp_resident_rounding": "都民税と区民税のそれぞれで100円未満を切り捨てます。"
+        "jp_resident_rounding": "都民税と区民税のそれぞれで100円未満を切り捨てます。",
+        "jp_child_support": "2026年4月分から子どもの有無を問わず適用します。健康保険料率に0.23%を足して折半し、端数処理後の本人負担額と健康保険のみの場合の差額を表示します。"
       },
       "gross_income": "総収入",
       "taxable_income": "課税所得",
       "income_tax": "所得税",
       "resident_tax": "住民税",
-      "total_deductions": "税金・保険料合計",
+      "total_deductions": "税・保険料合計",
       "net_income": "手取り収入",
       "tw_exemptions": "免税額",
       "tw_standard_deduction": "標準控除",
@@ -399,7 +415,8 @@
       "jp_resident_adjustment": "住民税調整控除",
       "jp_resident_per_capita": "住民税均等割・森林環境税",
       "jp_resident_levy_relief": "所得割の非課税限度額による減額",
-      "jp_resident_rounding": "所得割の端数切り捨て額"
+      "jp_resident_rounding": "所得割の端数切り捨て額",
+      "jp_child_support": "子ども・子育て支援金による増額"
     },
     "brackets": {
       "range": "区分",
@@ -424,29 +441,40 @@
     },
     "sources": {
       "title": "情報源",
-      "note": "データは2026年時点で確認できる公的資料に基づきます。実際の金額は管轄機関および個別の申告条件によって異なります。",
+      "note": "両国の2025年分の所得税、東京23区の2026年度住民税、両国の2026年4月分の保険料を年換算した比較です。通年勤務、賞与なし、配偶者の所得なし、本人分の保険料のみとします。日本の両税の社会保険料控除にもこの年換算額を使用します。申告時は対象年の実際の支払額と個別の条件を確認してください。",
       "taiwan": "台湾",
       "japan": "日本",
       "tw_income_tax": "財政部：114年度総合所得税の免税額、控除額、税率表",
       "tw_basic_living": "財政部：114年度の1人あたり基本生活費",
       "tw_nhi_formula": "衛生福利部中央健康保険署：一般保険料の計算式",
-      "tw_nhi_eligibility": "衛生福利部中央健康保険署：短時間勤務者・被雇用者の加入規則",
+      "tw_nhi_eligibility": "健保署｜学生アルバイトの加入例",
       "tw_nhi_grades": "衛生福利部中央健康保険署：115年1月1日以降の保険料算定等級表",
       "tw_labor_rate": "労働部労工保険局：労工保険料率と負担割合",
-      "tw_labor_grades": "労働部労工保険局：労工保険加入給与等級表",
+      "tw_labor_grades": "労保局｜2026年労工保険の等級表",
       "tw_labor_part_time": "労働部労工保険局：部分工時労働者の加入給与と加入説明",
       "tw_employment": "労働部労工保険局：就業保険料",
       "jp_income_tax": "国税庁：所得税の速算表",
       "jp_basic_deduction": "国税庁：基礎控除",
-      "jp_salary_deduction": "国税庁：令和7年度税制改正と給与所得控除",
+      "jp_salary_deduction": "国税庁｜令和7年分の給与所得の計算",
       "jp_income_adjustment": "国税庁：所得金額調整控除",
       "jp_resident_tax": "東京都主税局：個人住民税",
       "jp_health_rate": "全国健康保険協会：令和8年度都道府県別保険料率",
-      "jp_health_table": "全国健康保険協会：令和8年度保険料額表",
+      "jp_health_table": "協会けんぽ｜令和8年度東京支部保険料額表",
       "jp_social_eligibility": "厚生労働省：短時間労働者の社会保険適用拡大Q&A",
       "jp_social_threshold_2026": "厚生労働省：令和8年の短時間労働者社会保険の賃金要件説明",
       "jp_pension": "日本年金機構：厚生年金保険料額表",
-      "jp_employment": "厚生労働省：令和8年度雇用保険料率"
+      "jp_employment": "厚生労働省：令和8年度雇用保険料率",
+      "tw_incometaxlaw": "所得税法第17条（就学前児童の控除）",
+      "tw_payroll": "労保局｜2026年労工・就業保険料分担表",
+      "jp_recontax": "国税庁｜復興特別所得税額",
+      "jp_prepaid": "国税庁｜所得税及び復興特別所得税の額",
+      "jp_soctax": "国税庁｜社会保険料控除",
+      "jp_spouse": "国税庁｜配偶者控除",
+      "jp_levylaw": "地方税法｜第20条の4の2、第34条、第37条、第314条の2、第314条の6、附則第3条の3",
+      "jp_childrate": "こども家庭庁｜子ども・子育て支援金制度",
+      "jp_legalhealth": "健康保険法第156条・第161条（保険料額と負担）",
+      "jp_emplrule": "労働保険徴収法施行規則第60条（賃金からの控除）",
+      "jp_currency": "通貨の単位及び貨幣の発行等に関する法律第3条（端数計算）"
     },
     "footer": {
       "github": "GitHub リンク"
@@ -462,25 +490,25 @@
   "en": {
     "meta": {
       "title": "Taiwan-Japan Tax Comparison Calculator",
-      "description": "A 2026 Taiwan-Japan tax comparison calculator for salary income, including income tax, resident tax, health insurance, labor insurance, pension, and employment insurance.",
+      "description": "Compare take-home pay in Taiwan and Japan using 2025 income tax, Tokyo FY2026 resident tax and April 2026 insurance rates.",
       "keywords": "Taiwan Japan tax comparison,Japan income tax,Taiwan income tax,Tokyo resident tax,employees pension,Taiwan NHI,labor insurance,net income calculator",
       "site_name": "Taiwan-Japan Tax Comparison Calculator",
-      "summary": "Estimate after-tax salary income in Taiwan and Japan using official data available for 2026. The calculator covers Taiwan income tax, NHI, labor insurance, employment insurance, Japan income tax, Tokyo resident tax, health insurance, employees' pension, and employment insurance.",
+      "summary": "Compare take-home pay in Taiwan and Japan using 2025 income tax, Tokyo FY2026 resident tax and April 2026 insurance rates. It estimates Taiwan income tax, NHI, labor insurance, employment insurance, plus Japan income tax, special reconstruction income tax, Tokyo resident tax, health insurance, child support levy, employees' pension, and employment insurance.",
       "markdown_title": "Taiwan-Japan Tax Comparison Calculator Markdown Summary"
     },
     "seo": {
       "faq": [
         {
           "question": "Which Taiwan and Japan tax items does this calculator compare?",
-          "answer": "It estimates Taiwan income tax, NHI, labor insurance, employment insurance, plus Japan income tax, special reconstruction income tax, Tokyo resident tax, health insurance, employees' pension, and employment insurance."
+          "answer": "It estimates Taiwan income tax, NHI, labor insurance, employment insurance, plus Japan income tax, special reconstruction income tax, Tokyo resident tax, health insurance, child support levy, employees' pension, and employment insurance."
         },
         {
           "question": "Which data year does it use?",
-          "answer": "Figures are based on official data available for 2026. Actual liabilities still depend on government rules and individual filing details."
+          "answer": "Uses 2025 income tax rules, FY2026 resident tax in Tokyo’s 23 wards and annualized April 2026 premiums in both countries. Assumes full-year employment, no bonuses, no spouse income and employee-only premiums. Both Japanese tax bases deduct the estimated annual premiums. For filing, use actual payments for the tax year and individual circumstances."
         },
         {
           "question": "Which household scenarios are supported?",
-          "answer": "It supports single, married with no child, and married with child scenarios. Spouse income is assumed to be 0."
+          "answer": "Choose single, married without children, or married with one three-year-old. The spouse has no income."
         }
       ]
     },
@@ -502,7 +530,7 @@
       "label": "Household",
       "single": "Single",
       "married_no_child": "Married, no child",
-      "married_one_child_age_3": "Married, with child",
+      "married_one_child_age_3": "Married, one child aged 3",
       "current": "Current household: {}"
     },
     "results": {
@@ -518,9 +546,9 @@
       "pension_insurance": "Pension Insurance",
       "pension_labor_insurance": "Labor/pension",
       "employment_insurance": "Employment insurance",
-      "jp_health_insurance": "Health Insurance",
+      "jp_health_insurance": "Health incl. child support levy",
       "social_insurance": "Social Insurance",
-      "total_deductions": "Total taxes and insurance",
+      "total_deductions": "Taxes and premiums",
       "comparison_title": "Tax Comparison",
       "taiwan": "Taiwan",
       "japan": "Japan",
@@ -536,7 +564,8 @@
       "not_applicable": "Not compared",
       "comparison_note_twd": "Comparing in TWD. The Japan income is about {}.",
       "comparison_note_jpy": "Comparing in JPY. The Taiwan income is about {}.",
-      "comparison_note_native": "No currency conversion is applied; Taiwan stays in TWD and Japan stays in JPY, so the difference is not compared."
+      "comparison_note_native": "No currency conversion is applied; Taiwan stays in TWD and Japan stays in JPY, so the difference is not compared.",
+      "health_comparison": "Health (Japan incl. child levy)"
     },
     "details": {
       "show": "Show calculation details",
@@ -560,21 +589,21 @@
         "tw_income_tax_title": "2. Calculate Taiwan income tax",
         "tw_income_tax_intro": "Apply the official quick formula: taxable income times the rate, minus the progressive quick deduction.",
         "tw_insurance_title": "3. Calculate Taiwan health, labor, and employment insurance",
-        "tw_insurance_intro": "Insurance is based on monthly insured salary brackets, not taxable income. To keep the Taiwan-Japan comparison focused on the earner's own payroll deductions, NHI is calculated for the worker only and excludes dependent premiums.",
+        "tw_insurance_intro": "Annual pay divided by 12 determines grades. Positive pay assumes full-year enrollment, with part-time labor grades below minimum wage. Round each employee premium monthly to whole TWD, excluding dependents. Zero pay assumes no premiums.",
         "tw_net_title": "4. Sum Taiwan deductions and net income",
         "tw_net_intro": "Add income tax, health insurance, labor insurance, and employment insurance, then subtract the total from gross income.",
         "jp_salary_title": "1. Calculate Japan salary income",
         "jp_salary_intro": "Japan first converts annual salary into salary income by subtracting the salary income deduction.",
         "jp_social_title": "2. Calculate Japan social insurance",
-        "jp_social_intro": "Health insurance and pension first check the 88,000 JPY monthly wage eligibility threshold for short-time workers, then use standard monthly remuneration when covered. Employment insurance uses gross income times the worker rate. These premiums are deducted when calculating taxable income.",
+        "jp_social_intro": "April 2026 rules for workers under 40 meeting the other coverage conditions. Annual salary divided by 12 determines health and pension coverage and grades. General business employment insurance is assumed separately at 0.5% per payday. Distribute remaining yen one per month over 12 payments. Payroll fractions of 0.5 yen or less round down, larger fractions round up.",
         "jp_income_taxable_title": "3. Calculate Japan income-tax taxable income",
         "jp_income_taxable_intro": "Subtract social insurance, basic deduction, and spouse deduction from salary income, then round down to the nearest 1,000 JPY.",
         "jp_income_tax_title": "4. Calculate Japan income tax and reconstruction tax",
-        "jp_income_tax_intro": "Base income tax uses the official quick table. Special reconstruction income tax adds 2.1% of the base income tax.",
+        "jp_income_tax_intro": "Tax before withholding credits. Reconstruction tax is 2.1% of base tax, rounded down to whole yen. Year-end settlement and refunds are excluded.",
         "jp_resident_title": "5. Calculate Tokyo resident tax",
         "jp_resident_intro": "Resident tax has its own basic and spouse deductions. The total includes Tokyo’s 40% and the ward’s 60% of the income levy after relief, plus the per-capita and forest environment taxes.",
         "jp_net_title": "6. Sum Japan deductions and net income",
-        "jp_net_intro": "Add income tax, resident tax, health insurance, pension, and employment insurance, then subtract the total from gross income."
+        "jp_net_intro": "Subtract income tax, resident tax and social insurance including the child support levy from gross salary."
       },
       "notes": {
         "tw_health_base": "Uses the NHI insured payroll bracket table from Jan. 1, 2026 and rounds monthly income up to the next bracket; this model assumes employee enrollment and calculates the worker's own premium only.",
@@ -583,21 +612,22 @@
         "jp_income_adjustment": "Has a dependent under 23.",
         "jp_health_base": "Uses Tokyo Kyokai Kenpo standard monthly remuneration, excluding long-term care insurance. Monthly payroll deductions round up only when the fraction exceeds 0.5 yen.",
         "jp_pension_base": "Uses employees' pension standard monthly remuneration.",
-        "jp_health_pension_not_covered": "When monthly income is below 88,000 JPY, this simplified model treats the worker as below the short-time-worker eligibility threshold for health insurance and employees' pension. This wage requirement is scheduled to be abolished in October 2026.",
-        "jp_basic_deduction": "Based on the National Tax Agency basic deduction table available for 2026.",
+        "jp_health_pension_not_covered": "For the April 2026 short-time worker scenario, monthly pay under ¥88,000 excludes health and pension coverage. The wage test was abolished in October 2026.",
+        "jp_basic_deduction": "Uses the NTA basic deduction for 2025.",
         "jp_resident_basic_deduction": "Based on Tokyo resident tax basic deduction.",
-        "jp_resident_adjustment": "Basic deduction part fixed by law.",
+        "jp_resident_adjustment": "For income up to ¥25 million, use a fixed ¥50,000 basic difference plus the spouse deduction difference.",
         "spouse_no_income": "Spouse income is assumed to be 0.",
-        "jp_resident_exempt": "Below the resident tax non-taxable threshold.",
+        "jp_resident_exempt": "Income is at or below the resident tax exemption threshold.",
         "jp_resident_levy_relief": "Capped at income above the limit.",
         "jp_resident_per_capita": "4,000 JPY resident per-capita tax + 1,000 JPY forest environment tax.",
-        "jp_resident_rounding": "Tokyo and the ward each round their share down to the nearest 100 yen."
+        "jp_resident_rounding": "Tokyo and the ward each round their share down to the nearest 100 yen.",
+        "jp_child_support": "From April 2026, the levy applies even without children. Add 0.23% to the health rate before splitting and rounding. The row shows the increase over health alone."
       },
       "gross_income": "Gross income",
       "taxable_income": "Taxable income",
       "income_tax": "Income tax",
       "resident_tax": "Resident tax",
-      "total_deductions": "Total taxes and insurance",
+      "total_deductions": "Taxes and premiums",
       "net_income": "Net income",
       "tw_exemptions": "Exemptions",
       "tw_standard_deduction": "Standard deduction",
@@ -629,7 +659,8 @@
       "jp_resident_adjustment": "Resident tax adjustment deduction",
       "jp_resident_per_capita": "Resident per-capita and forest environment taxes",
       "jp_resident_levy_relief": "Income levy limit relief",
-      "jp_resident_rounding": "Income levy rounding"
+      "jp_resident_rounding": "Income levy rounding",
+      "jp_child_support": "Additional child support levy"
     },
     "brackets": {
       "range": "Bracket",
@@ -654,29 +685,40 @@
     },
     "sources": {
       "title": "Sources",
-      "note": "Figures are based on official data available for 2026. Actual liabilities still depend on government rules and individual filing details.",
+      "note": "Uses 2025 income tax rules, FY2026 resident tax in Tokyo’s 23 wards and annualized April 2026 premiums in both countries. Assumes full-year employment, no bonuses, no spouse income and employee-only premiums. Both Japanese tax bases deduct the estimated annual premiums. For filing, use actual payments for the tax year and individual circumstances.",
       "taiwan": "Taiwan",
       "japan": "Japan",
       "tw_income_tax": "Ministry of Finance: 2025 income tax exemptions, deductions, and brackets filed in 2026",
       "tw_basic_living": "Ministry of Finance: 2025 basic living expense per person",
       "tw_nhi_formula": "National Health Insurance Administration: general premium formula",
-      "tw_nhi_eligibility": "National Health Insurance Administration: employee and part-time enrollment rules",
+      "tw_nhi_eligibility": "NHIA · Insurance for students working part time",
       "tw_nhi_grades": "National Health Insurance Administration: insured payroll bracket table from Jan. 1, 2026",
       "tw_labor_rate": "Bureau of Labor Insurance: labor insurance premium rate and employee share",
-      "tw_labor_grades": "Bureau of Labor Insurance: labor insurance salary bracket table",
+      "tw_labor_grades": "BLI · 2026 insured salary grades",
       "tw_labor_part_time": "Bureau of Labor Insurance: part-time worker enrollment and insured salary rules",
       "tw_employment": "Bureau of Labor Insurance: employment insurance premium",
       "jp_income_tax": "National Tax Agency: income tax quick calculation table",
       "jp_basic_deduction": "National Tax Agency: basic deduction",
-      "jp_salary_deduction": "National Tax Agency: 2025 tax reform and salary income deduction",
+      "jp_salary_deduction": "NTA · 2025 salary income worksheet",
       "jp_income_adjustment": "National Tax Agency: income amount adjustment deduction",
       "jp_resident_tax": "Tokyo Metropolitan Taxation Bureau: individual resident tax",
       "jp_health_rate": "Japan Health Insurance Association: 2026 prefectural premium rates",
-      "jp_health_table": "Japan Health Insurance Association: 2026 premium tables",
+      "jp_health_table": "Kyokai Kenpo · Tokyo FY2026 premiums",
       "jp_social_eligibility": "Ministry of Health, Labour and Welfare: short-time worker social insurance eligibility Q&A",
       "jp_social_threshold_2026": "Ministry of Health, Labour and Welfare: 2026 short-time worker social insurance wage requirement notice",
       "jp_pension": "Japan Pension Service: employees' pension premium table",
-      "jp_employment": "Ministry of Health, Labour and Welfare: 2026 employment insurance rates"
+      "jp_employment": "Ministry of Health, Labour and Welfare: 2026 employment insurance rates",
+      "tw_incometaxlaw": "Income Tax Act, Art. 17 (preschool deduction)",
+      "tw_payroll": "BLI · 2026 labor and employment premiums",
+      "jp_recontax": "NTA · Reconstruction tax",
+      "jp_prepaid": "NTA · Combined income and reconstruction tax",
+      "jp_soctax": "NTA · Social insurance deduction",
+      "jp_spouse": "NTA · Spouse deduction",
+      "jp_levylaw": "Local Tax Act · Arts. 20-4-2, 34, 37, 314-2, 314-6 and supplementary Art. 3-3",
+      "jp_childrate": "Children and Families Agency · Child support levy",
+      "jp_legalhealth": "Health Insurance Act · Arts. 156 and 161",
+      "jp_emplrule": "Labor Insurance Collection Regulations · Art. 60 (per payday)",
+      "jp_currency": "Currency Act · Art. 3 (rounding payments)"
     },
     "footer": {
       "github": "GitHub Repository"

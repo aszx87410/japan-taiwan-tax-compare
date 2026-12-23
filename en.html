@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Taiwan-Japan Tax Comparison Calculator</title>
-    <meta name="description" content="A 2026 Taiwan-Japan tax comparison calculator for salary income, including income tax, resident tax, health insurance, labor insurance, pension, and employment insurance.">
+    <meta name="description" content="Compare take-home pay in Taiwan and Japan using 2025 income tax, Tokyo FY2026 resident tax and April 2026 insurance rates.">
     <meta name="keywords" content="Taiwan Japan tax comparison,Japan income tax,Taiwan income tax,Tokyo resident tax,employees pension,Taiwan NHI,labor insurance,net income calculator">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="theme-color" content="#f9fafb">
@@ -20,7 +20,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Taiwan-Japan Tax Comparison Calculator">
     <meta property="og:title" content="Taiwan-Japan Tax Comparison Calculator">
-    <meta property="og:description" content="A 2026 Taiwan-Japan tax comparison calculator for salary income, including income tax, resident tax, health insurance, labor insurance, pension, and employment insurance.">
+    <meta property="og:description" content="Compare take-home pay in Taiwan and Japan using 2025 income tax, Tokyo FY2026 resident tax and April 2026 insurance rates.">
     <meta property="og:image" content="https://aszx87410.github.io/japan-taiwan-tax-compare/cover.png">
     <meta property="og:url" content="https://aszx87410.github.io/japan-taiwan-tax-compare/en.html">
     <meta property="og:locale" content="en_US">
@@ -28,7 +28,7 @@
     <meta property="og:locale:alternate" content="ja_JP">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Taiwan-Japan Tax Comparison Calculator">
-    <meta name="twitter:description" content="A 2026 Taiwan-Japan tax comparison calculator for salary income, including income tax, resident tax, health insurance, labor insurance, pension, and employment insurance.">
+    <meta name="twitter:description" content="Compare take-home pay in Taiwan and Japan using 2025 income tax, Tokyo FY2026 resident tax and April 2026 insurance rates.">
     <meta name="twitter:image" content="https://aszx87410.github.io/japan-taiwan-tax-compare/cover.png">
     <script type="application/ld+json">
         {
@@ -38,7 +38,7 @@
               "@type": "WebApplication",
               "@id": "https://aszx87410.github.io/japan-taiwan-tax-compare/en.html#app",
               "name": "Taiwan-Japan Tax Comparison Calculator",
-              "description": "A 2026 Taiwan-Japan tax comparison calculator for salary income, including income tax, resident tax, health insurance, labor insurance, pension, and employment insurance.",
+              "description": "Compare take-home pay in Taiwan and Japan using 2025 income tax, Tokyo FY2026 resident tax and April 2026 insurance rates.",
               "url": "https://aszx87410.github.io/japan-taiwan-tax-compare/en.html",
               "inLanguage": "en",
               "applicationCategory": "FinanceApplication",
@@ -61,7 +61,7 @@
                   "name": "Which Taiwan and Japan tax items does this calculator compare?",
                   "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "It estimates Taiwan income tax, NHI, labor insurance, employment insurance, plus Japan income tax, special reconstruction income tax, Tokyo resident tax, health insurance, employees' pension, and employment insurance."
+                    "text": "It estimates Taiwan income tax, NHI, labor insurance, employment insurance, plus Japan income tax, special reconstruction income tax, Tokyo resident tax, health insurance, child support levy, employees' pension, and employment insurance."
                   }
                 },
                 {
@@ -69,7 +69,7 @@
                   "name": "Which data year does it use?",
                   "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Figures are based on official data available for 2026. Actual liabilities still depend on government rules and individual filing details."
+                    "text": "Uses 2025 income tax rules, FY2026 resident tax in Tokyo’s 23 wards and annualized April 2026 premiums in both countries. Assumes full-year employment, no bonuses, no spouse income and employee-only premiums. Both Japanese tax bases deduct the estimated annual premiums. For filing, use actual payments for the tax year and individual circumstances."
                   }
                 },
                 {
@@ -77,7 +77,7 @@
                   "name": "Which household scenarios are supported?",
                   "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "It supports single, married with no child, and married with child scenarios. Spouse income is assumed to be 0."
+                    "text": "Choose single, married without children, or married with one three-year-old. The spouse has no income."
                   }
                 }
               ]
@@ -89,7 +89,7 @@
 <body class="bg-gray-50 text-gray-900">
     <main class="app-shell">
         <h1 class="app-title" data-i18n="main.title">Taiwan-Japan Tax Comparison Calculator</h1>
-        <p class="app-summary" data-i18n="meta.summary">Estimate after-tax salary income in Taiwan and Japan using official data available for 2026. The calculator covers Taiwan income tax, NHI, labor insurance, employment insurance, Japan income tax, Tokyo resident tax, health insurance, employees&#39; pension, and employment insurance.</p>
+        <p class="app-summary" data-i18n="meta.summary">Compare take-home pay in Taiwan and Japan using 2025 income tax, Tokyo FY2026 resident tax and April 2026 insurance rates. It estimates Taiwan income tax, NHI, labor insurance, employment insurance, plus Japan income tax, special reconstruction income tax, Tokyo resident tax, health insurance, child support levy, employees&#39; pension, and employment insurance.</p>
 
         <nav class="language-switcher-wrap" aria-label="Language selector">
             <div class="language-switcher">
@@ -121,7 +121,7 @@
                         <input type="text"
                                inputmode="decimal"
                                id="twd-income"
-                               value="2020000"
+                               value="2200000"
                                data-i18n-placeholder="input.twd_placeholder"
                                placeholder="e.g. 1200000"
                                class="input-control [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
@@ -156,7 +156,7 @@
                         Married, no child
                     </button>
                     <button class="lang-btn profile-btn" type="button" role="radio" aria-checked="false" data-profile-option="married_one_child_age_3">
-                        Married, with child
+                        Married, one child aged 3
                     </button>
                 </div>
             </div>
@@ -205,7 +205,7 @@
 
         <section id="data-sources" class="panel sources-panel">
             <h2 class="section-title" data-i18n="sources.title">Sources</h2>
-            <p class="sources-note" data-i18n="sources.note">Figures are based on official data available for 2026. Actual liabilities still depend on government rules and individual filing details.</p>
+            <p class="sources-note" data-i18n="sources.note">Uses 2025 income tax rules, FY2026 resident tax in Tokyo’s 23 wards and annualized April 2026 premiums in both countries. Assumes full-year employment, no bonuses, no spouse income and employee-only premiums. Both Japanese tax bases deduct the estimated annual premiums. For filing, use actual payments for the tax year and individual circumstances.</p>
             <ul id="sources-list" class="sources-list"></ul>
         </section>
     </main>

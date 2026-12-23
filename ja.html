@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>台日税務比較計算機</title>
-    <meta name="description" content="2026年の台湾・日本税務比較計算機。給与所得の所得税、住民税、健康保険、労工保険、厚生年金、雇用保険を見積もります。">
+    <meta name="description" content="台湾と日本の手取りを2025年分の所得税、東京の2026年度住民税、2026年4月分の保険料で比較します。">
     <meta name="keywords" content="台湾 日本 税務比較,日本 所得税,台湾 所得税,住民税,厚生年金,健康保険,労工保険,手取り計算">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="theme-color" content="#f9fafb">
@@ -20,7 +20,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="台日税務比較計算機">
     <meta property="og:title" content="台日税務比較計算機">
-    <meta property="og:description" content="2026年の台湾・日本税務比較計算機。給与所得の所得税、住民税、健康保険、労工保険、厚生年金、雇用保険を見積もります。">
+    <meta property="og:description" content="台湾と日本の手取りを2025年分の所得税、東京の2026年度住民税、2026年4月分の保険料で比較します。">
     <meta property="og:image" content="https://aszx87410.github.io/japan-taiwan-tax-compare/cover.png">
     <meta property="og:url" content="https://aszx87410.github.io/japan-taiwan-tax-compare/ja.html">
     <meta property="og:locale" content="ja_JP">
@@ -28,7 +28,7 @@
     <meta property="og:locale:alternate" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="台日税務比較計算機">
-    <meta name="twitter:description" content="2026年の台湾・日本税務比較計算機。給与所得の所得税、住民税、健康保険、労工保険、厚生年金、雇用保険を見積もります。">
+    <meta name="twitter:description" content="台湾と日本の手取りを2025年分の所得税、東京の2026年度住民税、2026年4月分の保険料で比較します。">
     <meta name="twitter:image" content="https://aszx87410.github.io/japan-taiwan-tax-compare/cover.png">
     <script type="application/ld+json">
         {
@@ -38,7 +38,7 @@
               "@type": "WebApplication",
               "@id": "https://aszx87410.github.io/japan-taiwan-tax-compare/ja.html#app",
               "name": "台日税務比較計算機",
-              "description": "2026年の台湾・日本税務比較計算機。給与所得の所得税、住民税、健康保険、労工保険、厚生年金、雇用保険を見積もります。",
+              "description": "台湾と日本の手取りを2025年分の所得税、東京の2026年度住民税、2026年4月分の保険料で比較します。",
               "url": "https://aszx87410.github.io/japan-taiwan-tax-compare/ja.html",
               "inLanguage": "ja",
               "applicationCategory": "FinanceApplication",
@@ -61,7 +61,7 @@
                   "name": "この計算機は台湾と日本のどの税金・保険料を比較しますか？",
                   "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "台湾の所得税、健康保険、労工保険、就業保険と、日本の所得税、復興特別所得税、東京都住民税、健康保険、厚生年金、雇用保険を概算します。"
+                    "text": "台湾の所得税、健康保険、労工保険、就業保険と、日本の所得税、復興特別所得税、東京都住民税、健康保険、子ども・子育て支援金、厚生年金、雇用保険を概算します。"
                   }
                 },
                 {
@@ -69,7 +69,7 @@
                   "name": "データの年度はいつですか？",
                   "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "データは2026年時点で確認できる公的資料に基づきます。実際の金額は管轄機関および個別の申告条件によって異なります。"
+                    "text": "両国の2025年分の所得税、東京23区の2026年度住民税、両国の2026年4月分の保険料を年換算した比較です。通年勤務、賞与なし、配偶者の所得なし、本人分の保険料のみとします。日本の両税の社会保険料控除にもこの年換算額を使用します。申告時は対象年の実際の支払額と個別の条件を確認してください。"
                   }
                 },
                 {
@@ -77,7 +77,7 @@
                   "name": "どの世帯条件を比較できますか？",
                   "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "独身、既婚で子どもなし、既婚で子どもありの3条件を比較できます。配偶者の所得は0と仮定します。"
+                    "text": "独身、既婚で子どもなし、既婚で3歳の子ども1人から選べます。配偶者の所得はゼロとします。"
                   }
                 }
               ]
@@ -89,7 +89,7 @@
 <body class="bg-gray-50 text-gray-900">
     <main class="app-shell">
         <h1 class="app-title" data-i18n="main.title">台日税務比較計算機</h1>
-        <p class="app-summary" data-i18n="meta.summary">2026年時点で確認できる公的資料をもとに、台湾と日本の給与所得の手取りを概算します。台湾の所得税・健康保険・労工保険・就業保険、日本の所得税・東京都住民税・健康保険・厚生年金・雇用保険を含みます。</p>
+        <p class="app-summary" data-i18n="meta.summary">台湾と日本の手取りを2025年分の所得税、東京の2026年度住民税、2026年4月分の保険料で比較します。 台湾の所得税、健康保険、労工保険、就業保険と、日本の所得税、復興特別所得税、東京都住民税、健康保険、子ども・子育て支援金、厚生年金、雇用保険を概算します。</p>
 
         <nav class="language-switcher-wrap" aria-label="Language selector">
             <div class="language-switcher">
@@ -121,7 +121,7 @@
                         <input type="text"
                                inputmode="decimal"
                                id="twd-income"
-                               value="202.00"
+                               value="220.00"
                                data-i18n-placeholder="input.twd_placeholder"
                                placeholder="台湾ドル金額を入力してください"
                                class="input-control [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
@@ -156,7 +156,7 @@
                         既婚、子どもなし
                     </button>
                     <button class="lang-btn profile-btn" type="button" role="radio" aria-checked="false" data-profile-option="married_one_child_age_3">
-                        既婚、子どもあり
+                        既婚、子ども1人（3歳）
                     </button>
                 </div>
             </div>
@@ -205,7 +205,7 @@
 
         <section id="data-sources" class="panel sources-panel">
             <h2 class="section-title" data-i18n="sources.title">情報源</h2>
-            <p class="sources-note" data-i18n="sources.note">データは2026年時点で確認できる公的資料に基づきます。実際の金額は管轄機関および個別の申告条件によって異なります。</p>
+            <p class="sources-note" data-i18n="sources.note">両国の2025年分の所得税、東京23区の2026年度住民税、両国の2026年4月分の保険料を年換算した比較です。通年勤務、賞与なし、配偶者の所得なし、本人分の保険料のみとします。日本の両税の社会保険料控除にもこの年換算額を使用します。申告時は対象年の実際の支払額と個別の条件を確認してください。</p>
             <ul id="sources-list" class="sources-list"></ul>
         </section>
     </main>

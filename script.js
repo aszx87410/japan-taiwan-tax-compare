@@ -4,7 +4,8 @@ let currentLanguage = window.APP_LOCALE || document.documentElement.lang || 'zh-
 let EXCHANGE_RATE = 0.22;
 let currentProfileId = 'single';
 let comparisonCurrency = 'TWD';
-let currentTwdIncome = 0;
+let incomeCurrency = 'JPY';
+let usingDefaultRate = true;
 const latestTaxResults = {
     taiwan: null,
     japan: null
@@ -147,42 +148,24 @@ function getInputUnitScale() {
 }
 
 function formatInputValue(amount) {
-    const scale = getInputUnitScale();
-    if (scale === 1) {
-        return String(Math.round(amount));
-    }
-
-    return (amount / scale).toFixed(2);
+    return String(Math.round(amount) / getInputUnitScale());
 }
 
 function formatMoney(amount, currency) {
-    const symbol = currency === 'JPY' ? '¥' : '$';
+    const symbol = currency === 'JPY' ? '¥' : 'NT$';
+    return `${symbol}${Math.round(amount).toLocaleString('en-US')}`;
+}
 
-    if (currentLanguage === 'en') {
-        const absoluteAmount = Math.abs(amount);
-        if (absoluteAmount >= 1000) {
-            const formatter = new Intl.NumberFormat('en-US', {
-                style: 'currency',
-                currency,
-                notation: 'compact',
-                maximumFractionDigits: 2
-            });
-            return formatter.format(amount);
-        }
-
-        return new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency,
-            maximumFractionDigits: 0
-        }).format(amount);
-    }
-
-    const value = (amount / 10000).toFixed(2);
-    return `${symbol}${value}萬`;
+// Round the converted side once, preserving ties at decimal exchange rates.
+function convertIncome(amount, fromCurrency) {
+    const decimals = String(EXCHANGE_RATE).split('.')[1]?.length || 0;
+    const scale = 10 ** decimals;
+    const rate = Math.round(EXCHANGE_RATE * scale);
+    return Math.round(fromCurrency === 'JPY' ? amount * rate / scale : amount * scale / rate);
 }
 
 function formatTwdConversion(amountInJpy) {
-    return formatMoney(amountInJpy * EXCHANGE_RATE, 'TWD');
+    return formatMoney(convertIncome(amountInJpy, 'JPY'), 'TWD');
 }
 
 function convertedAmount(amount, fromCurrency, mode = comparisonCurrency) {
@@ -191,11 +174,11 @@ function convertedAmount(amount, fromCurrency, mode = comparisonCurrency) {
     }
 
     if (fromCurrency === 'JPY' && mode === 'TWD') {
-        return { amount: amount * EXCHANGE_RATE, currency: 'TWD' };
+        return { amount: convertIncome(amount, fromCurrency), currency: 'TWD' };
     }
 
     if (fromCurrency === 'TWD' && mode === 'JPY') {
-        return { amount: amount / EXCHANGE_RATE, currency: 'JPY' };
+        return { amount: convertIncome(amount, fromCurrency), currency: 'JPY' };
     }
 
     return { amount, currency: fromCurrency };
@@ -279,38 +262,47 @@ async function fetchExchangeRate() {
     try {
         const response = await fetch('https://api.exchangerate-api.com/v4/latest/JPY');
         const data = await response.json();
-        if (data && data.rates && data.rates.TWD) {
-            EXCHANGE_RATE = data.rates.TWD;
-            updateExchangeRateDisplay();
-            return data.rates.TWD;
-        }
-        throw new Error('Invalid API response');
+        const rate = data?.rates?.TWD;
+        if (!Number.isFinite(rate) || rate <= 0) throw new Error('Invalid API response');
+        EXCHANGE_RATE = rate;
+        usingDefaultRate = false;
     } catch (error) {
         console.error('匯率 API 錯誤:', error);
-        updateExchangeRateDisplay();
-        return 0.22;
+        EXCHANGE_RATE = 0.22;
+        usingDefaultRate = true;
     }
+    updateExchangeRateDisplay();
+    calculateAndDisplay();
 }
 
 function updateExchangeRateDisplay() {
     const exchangeRateDisplay = document.getElementById('exchange-rate-display');
     if (!exchangeRateDisplay) return;
 
-    exchangeRateDisplay.textContent = t('main.current_rate', [EXCHANGE_RATE.toFixed(4)]);
-    if (EXCHANGE_RATE === 0.22) {
+    exchangeRateDisplay.textContent = t('main.current_rate', [String(EXCHANGE_RATE)]);
+    if (usingDefaultRate) {
         exchangeRateDisplay.textContent += t('main.default_rate');
     }
 }
 
-function calculateAndDisplay(twdIncome) {
-    currentTwdIncome = Math.max(0, Math.round(twdIncome || 0));
-    const jpyIncome = currentTwdIncome / EXCHANGE_RATE;
-    const twTax = window.TaxRules.calculateTaiwanTax(currentTwdIncome, currentProfileId);
+function calculateAndDisplay() {
+    // The last edited currency is authoritative across profile and FX changes.
+    const jpy = document.getElementById('jpy-income');
+    const twd = document.getElementById('twd-income');
+    const fromJpy = incomeCurrency === 'JPY';
+    const input = fromJpy ? jpy : twd;
+    const value = Math.round(Number(input.value.trim().replaceAll(',', '')) * getInputUnitScale());
+    const original = Number.isSafeInteger(value) && value > 0 ? value : 0;
+    const converted = convertIncome(original, incomeCurrency);
+    (fromJpy ? twd : jpy).value = formatInputValue(converted);
+    const twdIncome = fromJpy ? converted : original;
+    const jpyIncome = fromJpy ? original : converted;
+    const twTax = window.TaxRules.calculateTaiwanTax(twdIncome, currentProfileId);
     const jpTax = window.TaxRules.calculateJapanTax(jpyIncome, currentProfileId);
     latestTaxResults.taiwan = twTax;
     latestTaxResults.japan = jpTax;
 
-    updateCharts(twTax, jpTax, currentTwdIncome, jpyIncome);
+    updateCharts(twTax, jpTax, twTax.totalIncome, jpTax.totalIncome);
     updateDetails('tw-result', twTax, 'TWD');
     updateDetails('jp-result', jpTax, 'JPY');
     updateComparisonTable(twTax, jpTax);
@@ -333,7 +325,7 @@ function summaryRowsForTaxInfo(taxInfo, currency) {
         { key: 'results.total_income', amount: taxInfo.totalIncome },
         { key: 'results.income_tax', amount: taxInfo.incomeTax },
         { key: 'results.resident_tax', amount: taxInfo.residentTax },
-        { key: 'results.jp_health_insurance', amount: taxInfo.healthInsurance },
+        { key: 'results.jp_health_insurance', amount: taxInfo.healthWithSupport },
         { key: 'results.pension_insurance', amount: taxInfo.pensionInsurance },
         { key: 'results.employment_insurance', amount: taxInfo.employmentInsurance },
         { key: 'results.total_deductions', amount: taxInfo.totalDeduction },
@@ -533,8 +525,7 @@ function updatePieChart(canvasId, taxInfo, income, currency) {
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
-    const netIncome = Math.max(0, income - taxInfo.totalDeduction);
-    const netRate = income ? (100 - (taxInfo.totalDeduction / income * 100)).toFixed(2) : '0.00';
+    const netIncome = taxInfo.netIncome;
 
     if (chartInstances[canvasId]) {
         chartInstances[canvasId].destroy();
@@ -552,13 +543,13 @@ function updatePieChart(canvasId, taxInfo, income, currency) {
             { key: 'results.net_income', amount: netIncome },
             { key: 'results.income_tax', amount: taxInfo.incomeTax },
             { key: 'results.resident_tax', amount: taxInfo.residentTax },
-            { key: 'results.jp_health_insurance', amount: taxInfo.healthInsurance },
+            { key: 'results.jp_health_insurance', amount: taxInfo.healthWithSupport },
             { key: 'results.pension_insurance', amount: taxInfo.pensionInsurance },
             { key: 'results.employment_insurance', amount: taxInfo.employmentInsurance }
         ];
 
     const percentages = rows.map(row => {
-        const ratio = row.key === 'results.net_income' ? netRate : (income ? (row.amount / income * 100).toFixed(2) : '0.00');
+        const ratio = income ? (row.amount / income * 100).toFixed(2) : '0.00';
         return Number(ratio);
     });
     const names = rows.map(row => t(row.key));
@@ -605,7 +596,7 @@ function updatePieChart(canvasId, taxInfo, income, currency) {
                     stacked: true,
                     beginAtZero: true,
                     suggestedMax: 100,
-                    max: 100,
+                    max: netIncome < 0 ? undefined : 100,
                     ticks: {
                         callback(value) {
                             return `${value}%`;
@@ -643,8 +634,8 @@ function updateComparisonTable(twTax, jpTax) {
     const japanLabel = t('results.japan');
     const twIncome = twTax.totalIncome;
     const currencyOptions = ['TWD', 'JPY', 'native'];
-    const convertedJpIncomeTwd = jpTax.totalIncome * EXCHANGE_RATE;
-    const convertedTwIncomeJpy = twTax.totalIncome / EXCHANGE_RATE;
+    const convertedJpIncomeTwd = convertIncome(jpTax.totalIncome, 'JPY');
+    const convertedTwIncomeJpy = convertIncome(twTax.totalIncome, 'TWD');
 
     function displayComparisonAmount(amount, sourceCurrency) {
         const converted = convertedAmount(amount, sourceCurrency);
@@ -686,11 +677,11 @@ function updateComparisonTable(twTax, jpTax) {
             jpRate: formatRate(jpTax.residentTax, jpTax.totalIncome)
         },
         {
-            name: t('results.health_insurance'),
+            name: t('results.health_comparison'),
             tw: twTax.healthInsurance,
-            jp: jpTax.healthInsurance,
+            jp: jpTax.healthWithSupport,
             twRate: formatRate(twTax.healthInsurance, twIncome),
-            jpRate: formatRate(jpTax.healthInsurance, jpTax.totalIncome)
+            jpRate: formatRate(jpTax.healthWithSupport, jpTax.totalIncome)
         },
         {
             name: t('results.pension_labor_insurance'),
@@ -730,9 +721,9 @@ function updateComparisonTable(twTax, jpTax) {
             ? 'results.comparison_note_jpy'
             : 'results.comparison_note_native';
     const comparisonNoteValue = comparisonCurrency === 'TWD'
-        ? currentLanguage === 'en' ? formatMoney(convertedJpIncomeTwd, 'TWD') : (convertedJpIncomeTwd / 10000).toFixed(2)
+        ? currentLanguage === 'en' ? formatMoney(convertedJpIncomeTwd, 'TWD') : formatInputValue(convertedJpIncomeTwd)
         : comparisonCurrency === 'JPY'
-            ? currentLanguage === 'en' ? formatMoney(convertedTwIncomeJpy, 'JPY') : (convertedTwIncomeJpy / 10000).toFixed(2)
+            ? currentLanguage === 'en' ? formatMoney(convertedTwIncomeJpy, 'JPY') : formatInputValue(convertedTwIncomeJpy)
             : '';
     const comparisonHeaders = comparisonCurrency === 'native'
         ? {
@@ -805,7 +796,7 @@ function availableShareCharts(charts = []) {
     return charts.map(chart => {
         const chartInstance = chartInstances[chart.canvasId];
         const datasets = chartInstance?.data?.datasets;
-        if (!chartInstance || !datasets?.length) {
+        if (!chartInstance || !datasets?.length || datasets.some(row => row.amount < 0)) {
             return null;
         }
 
@@ -986,7 +977,7 @@ function drawShareCard(payload) {
 function shareSubtitle() {
     return t('share.subtitle', [
         t(`profiles.${currentProfileId}`),
-        EXCHANGE_RATE.toFixed(4)
+        String(EXCHANGE_RATE)
     ]);
 }
 
@@ -1033,7 +1024,7 @@ function buildComparisonSharePayload() {
     const comparisonRows = [
         [t('results.income_tax'), twTax.incomeTax, jpTax.incomeTax],
         [t('results.resident_tax'), 0, jpTax.residentTax],
-        [t('results.health_insurance'), twTax.healthInsurance, jpTax.healthInsurance],
+        [t('results.health_comparison'), twTax.healthInsurance, jpTax.healthWithSupport],
         [t('results.pension_labor_insurance'), twTax.laborInsurance, jpTax.pensionInsurance],
         [t('results.employment_insurance'), twTax.employmentInsurance, jpTax.employmentInsurance],
         [t('results.total_deductions'), twTax.totalDeduction, jpTax.totalDeduction, true],
@@ -1058,14 +1049,17 @@ function buildComparisonSharePayload() {
             }
         ],
         rows: comparisonRows.map(([label, twAmount, jpAmount, summary]) => {
-            const convertedJp = jpAmount * EXCHANGE_RATE;
+            const tw = convertedAmount(twAmount, 'TWD');
+            const jp = convertedAmount(jpAmount, 'JPY');
             return {
                 summary: Boolean(summary),
                 cells: [
                     label,
-                    formatMoney(twAmount, 'TWD'),
-                    formatMoney(convertedJp, 'TWD'),
-                    formatMoney(convertedJp - twAmount, 'TWD')
+                    formatMoney(tw.amount, tw.currency),
+                    formatMoney(jp.amount, jp.currency),
+                    comparisonCurrency === 'native'
+                        ? t('results.not_applicable')
+                        : formatMoney(jp.amount - tw.amount, comparisonCurrency)
                 ]
             };
         })
@@ -1089,25 +1083,13 @@ function openShareModal(target) {
     openModal('share-modal', t('share.modal_title', [payload.title]), html);
 }
 
-function recalculateFromJpyInput() {
-    const currentJpyValue = parseFloat(document.getElementById('jpy-income').value) || 0;
-    const jpyAmount = currentJpyValue * getInputUnitScale();
-    document.getElementById('twd-income').value = formatInputValue(jpyAmount * EXCHANGE_RATE);
-    calculateAndDisplay(jpyAmount * EXCHANGE_RATE);
-}
-
 function bindEvents() {
-    document.getElementById('twd-income').addEventListener('input', event => {
-        const twdAmount = (parseFloat(event.target.value) || 0) * getInputUnitScale();
-        document.getElementById('jpy-income').value = formatInputValue(twdAmount / EXCHANGE_RATE);
-        calculateAndDisplay(twdAmount);
-    });
-
-    document.getElementById('jpy-income').addEventListener('input', event => {
-        const jpyAmount = (parseFloat(event.target.value) || 0) * getInputUnitScale();
-        document.getElementById('twd-income').value = formatInputValue(jpyAmount * EXCHANGE_RATE);
-        calculateAndDisplay(jpyAmount * EXCHANGE_RATE);
-    });
+    for (const currency of ['TWD', 'JPY']) {
+        document.getElementById(`${currency.toLowerCase()}-income`).addEventListener('input', () => {
+            incomeCurrency = currency;
+            calculateAndDisplay();
+        });
+    }
 
     document.addEventListener('click', event => {
         const bracketButton = event.target.closest('[data-bracket-index]');
@@ -1129,14 +1111,14 @@ function bindEvents() {
         if (profileButton) {
             currentProfileId = profileButton.getAttribute('data-profile-option');
             renderProfileOptions();
-            calculateAndDisplay(currentTwdIncome);
+            calculateAndDisplay();
             return;
         }
 
         const currencyButton = event.target.closest('[data-comparison-currency]');
         if (currencyButton) {
             comparisonCurrency = currencyButton.getAttribute('data-comparison-currency');
-            calculateAndDisplay(currentTwdIncome);
+            calculateAndDisplay();
             return;
         }
 
@@ -1183,14 +1165,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     updatePageLanguage();
     bindEvents();
 
-    EXCHANGE_RATE = await fetchExchangeRate();
-
-    const jpyInput = document.getElementById('jpy-income');
-    jpyInput.value = formatInputValue(10000000);
-    recalculateFromJpyInput();
-
-    setInterval(async () => {
-        EXCHANGE_RATE = await fetchExchangeRate();
-        recalculateFromJpyInput();
-    }, 3600000);
+    updateExchangeRateDisplay();
+    calculateAndDisplay();
+    await fetchExchangeRate();
+    setInterval(fetchExchangeRate, 3600000);
 });

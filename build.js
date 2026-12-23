@@ -118,7 +118,7 @@ function renderPage(template, translations, locale) {
 
     const replacements = {
         locale: locale.code,
-        inputDefaultTwd: locale.code === 'en' ? '2020000' : '202.00',
+        inputDefaultTwd: locale.code === 'en' ? '2200000' : '220.00',
         inputDefaultJpy: locale.code === 'en' ? '10000000' : '1000',
         canonicalUrl: pageUrl(locale),
         markdownUrl: markdownUrl(locale),
@@ -215,6 +215,7 @@ function renderMarkdown(locale, dictionary, sources) {
         `- ${getValue(dictionary, 'details.tw_labor_insurance')}`,
         `- ${getValue(dictionary, 'details.tw_employment_insurance')}`,
         `- ${getValue(dictionary, 'details.jp_health_insurance')}`,
+        `- ${getValue(dictionary, 'details.jp_child_support')}`,
         `- ${getValue(dictionary, 'details.jp_pension_insurance')}`,
         `- ${getValue(dictionary, 'details.jp_employment_insurance')}`,
         '',
@@ -235,7 +236,7 @@ function renderLlmsTxt(translations) {
     return [
         '# Taiwan-Japan Tax Comparison Calculator',
         '',
-        '> A free multilingual calculator for estimating 2026 salary income deductions in Taiwan and Japan, including income tax, resident tax, health insurance, labor insurance, pension, and employment insurance.',
+        '> A free multilingual calculator for estimating taxes and payroll deductions in Taiwan and Japan, including income tax, resident tax, health insurance, labor insurance, pension, and employment insurance.',
         '',
         '## Canonical pages',
         '',
@@ -249,7 +250,7 @@ function renderLlmsTxt(translations) {
         '',
         '- The primary version is Traditional Chinese at /index.html.',
         '- The calculator has English and Japanese localized pages.',
-        '- Figures are estimates based on official data available for 2026.',
+        '- Estimates use 2025 income tax, FY2026 resident tax in Tokyo’s 23 wards and annualized April 2026 insurance premiums.',
         '- The app is not tax, legal, financial, or immigration advice.',
         '',
         '## Source code',
