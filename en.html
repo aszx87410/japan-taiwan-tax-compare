@@ -7,16 +7,20 @@
     <meta name="description" content="Compare take-home pay in Taiwan and Japan using 2025 income tax, Tokyo FY2026 resident tax and April 2026 insurance rates.">
     <meta name="keywords" content="Taiwan Japan tax comparison,Japan income tax,Taiwan income tax,Tokyo resident tax,employees pension,Taiwan NHI,labor insurance,net income calculator">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    <meta name="theme-color" content="#f9fafb">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f141d" media="(prefers-color-scheme: dark)">
     <link rel="canonical" href="https://aszx87410.github.io/japan-taiwan-tax-compare/en.html">
     <link rel="alternate" hreflang="zh-TW" href="https://aszx87410.github.io/japan-taiwan-tax-compare/">
     <link rel="alternate" hreflang="en" href="https://aszx87410.github.io/japan-taiwan-tax-compare/en.html">
     <link rel="alternate" hreflang="ja" href="https://aszx87410.github.io/japan-taiwan-tax-compare/ja.html">
     <link rel="alternate" hreflang="x-default" href="https://aszx87410.github.io/japan-taiwan-tax-compare/">
     <link rel="alternate" type="text/markdown" href="https://aszx87410.github.io/japan-taiwan-tax-compare/en.md" title="Taiwan-Japan Tax Comparison Calculator Markdown Summary">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="styles.css">
+    <link rel="preload" href="translations.json" as="fetch" crossorigin>
+    <link rel="preconnect" href="https://api.exchangerate-api.com" crossorigin>
+    <script src="tax-rules.js" defer></script>
+    <script src="script.js" defer></script>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Taiwan-Japan Tax Comparison Calculator">
     <meta property="og:title" content="Taiwan-Japan Tax Comparison Calculator">
@@ -86,178 +90,142 @@
         }
     </script>
 </head>
-<body class="bg-gray-50 text-gray-900">
+<body>
     <main class="app-shell">
-        <h1 class="app-title" data-i18n="main.title">Taiwan-Japan Tax Comparison Calculator</h1>
-        <p class="app-summary" data-i18n="meta.summary">Compare take-home pay in Taiwan and Japan using 2025 income tax, Tokyo FY2026 resident tax and April 2026 insurance rates. It estimates Taiwan income tax, NHI, labor insurance, employment insurance, plus Japan income tax, special reconstruction income tax, Tokyo resident tax, health insurance, child support levy, employees&#39; pension, and employment insurance.</p>
+        <header class="app-header">
+            <h1>Taiwan-Japan Tax Comparison Calculator</h1>
+            <p class="app-summary">Compare take-home pay in Taiwan and Japan using 2025 income tax, Tokyo FY2026 resident tax and April 2026 insurance rates. It estimates Taiwan income tax, NHI, labor insurance, employment insurance, plus Japan income tax, special reconstruction income tax, Tokyo resident tax, health insurance, child support levy, employees&#39; pension, and employment insurance.</p>
+            <nav class="segmented" aria-label="Language">
+                <a class="segment" href="index.html" hreflang="zh-TW" lang="zh-TW" data-lang="zh-TW">中文</a>
+                <a class="segment" href="ja.html" hreflang="ja" lang="ja" data-lang="ja">日本語</a>
+                <a class="segment" href="en.html" hreflang="en" lang="en" data-lang="en" aria-current="page">English</a>
+            </nav>
+        </header>
 
-        <nav class="language-switcher-wrap" aria-label="Language selector">
-            <div class="language-switcher">
-                <a class="lang-btn" href="index.html" hreflang="zh-TW" data-lang="zh-TW">
-                    中文
-                </a>
-                <a class="lang-btn" href="ja.html" hreflang="ja" data-lang="ja">
-                    日本語
-                </a>
-                <a class="lang-btn active" href="en.html" hreflang="en" data-lang="en">
-                    English
-                </a>
+        <form id="income-form" class="panel input-panel" novalidate>
+            <div class="income-grid">
+                <div class="field">
+                    <label for="twd-income">TWD annual income:</label>
+                    <div class="input-wrap">
+                        <input type="text"
+                               inputmode="decimal"
+                               enterkeyhint="done"
+                               autocomplete="off"
+                               id="twd-income"
+                               name="twd-income"
+                               value="2200000"
+                               placeholder="e.g. 1200000">
+                        <span class="input-unit" aria-hidden="true">TWD</span>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="jpy-income">JPY annual income:</label>
+                    <div class="input-wrap">
+                        <input type="text"
+                               inputmode="decimal"
+                               enterkeyhint="done"
+                               autocomplete="off"
+                               id="jpy-income"
+                               name="jpy-income"
+                               value="10000000"
+                               placeholder="e.g. 10000000">
+                        <span class="input-unit" aria-hidden="true">JPY</span>
+                    </div>
+                </div>
             </div>
-        </nav>
+            <p id="exchange-rate-display" class="exchange-rate">Loading exchange rate...</p>
+            <fieldset id="profile-options" class="choice">
+                <legend>Household</legend>
+                <div class="segmented">
+                    <label class="segment"><input type="radio" name="profile" value="single" data-profile-option="single" checked>Single</label>
+                    <label class="segment"><input type="radio" name="profile" value="married_no_child" data-profile-option="married_no_child">Married, no child</label>
+                    <label class="segment"><input type="radio" name="profile" value="married_one_child_age_3" data-profile-option="married_one_child_age_3">Married, one child aged 3</label>
+                </div>
+            </fieldset>
+        </form>
 
-        <div class="exchange-rate">
-            <span id="exchange-rate-display" data-i18n="main.loading_rate">
-                Loading exchange rate...
-            </span>
+        <section id="comparison-table" class="panel" aria-labelledby="comparison-title">
+            <div class="panel-header">
+                <div>
+                    <h2 id="comparison-title">Tax Comparison</h2>
+                    <p id="comparison-subtitle" class="panel-subtitle"></p>
+                </div>
+                <div class="panel-actions">
+                    <button class="button" type="button" data-share-target="comparison" aria-haspopup="dialog">Share</button>
+                </div>
+            </div>
+            <fieldset class="choice">
+                <legend>Comparison currency</legend>
+                <div class="segmented">
+                    <label class="segment"><input type="radio" name="comparison-currency" value="TWD" data-comparison-currency="TWD" checked>TWD</label>
+                    <label class="segment"><input type="radio" name="comparison-currency" value="JPY" data-comparison-currency="JPY">JPY</label>
+                    <label class="segment"><input type="radio" name="comparison-currency" value="native" data-comparison-currency="native">No conversion</label>
+                </div>
+            </fieldset>
+            <div id="comparison-results"></div>
+        </section>
+
+        <div class="results-grid">
+            <section class="panel country-result" id="tw-result" aria-labelledby="tw-title">
+                <div class="panel-header">
+                    <h2 id="tw-title">Taiwan Tax Calculation Results</h2>
+                    <div class="panel-actions">
+                        <button class="button" type="button" data-share-target="taiwan" aria-haspopup="dialog">Share</button>
+                        <button class="button" type="button" data-detail-toggle="taiwan" aria-haspopup="dialog">Show calculation details</button>
+                    </div>
+                </div>
+                <div class="details"></div>
+            </section>
+            <section class="panel country-result" id="jp-result" aria-labelledby="jp-title">
+                <div class="panel-header">
+                    <h2 id="jp-title">Japan Tax Calculation Results</h2>
+                    <div class="panel-actions">
+                        <button class="button" type="button" data-share-target="japan" aria-haspopup="dialog">Share</button>
+                        <button class="button" type="button" data-detail-toggle="japan" aria-haspopup="dialog">Show calculation details</button>
+                    </div>
+                </div>
+                <div class="details"></div>
+            </section>
         </div>
 
-        <section class="input-section panel">
-            <div class="income-grid">
-                <div class="input-group">
-                    <label for="twd-income" class="block text-sm font-medium text-gray-700 mb-2" data-i18n="input.twd_income">
-                        TWD annual income:
-                    </label>
-                    <div class="relative">
-                        <input type="text"
-                               inputmode="decimal"
-                               id="twd-income"
-                               value="2200000"
-                               data-i18n-placeholder="input.twd_placeholder"
-                               placeholder="e.g. 1200000"
-                               class="input-control [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
-                        <span class="input-unit" data-i18n="input.twd_unit">TWD</span>
-                    </div>
-                </div>
-                <div class="input-group">
-                    <label for="jpy-income" class="block text-sm font-medium text-gray-700 mb-2" data-i18n="input.jpy_income">
-                        JPY annual income:
-                    </label>
-                    <div class="relative">
-                        <input type="text"
-                               inputmode="decimal"
-                               id="jpy-income"
-                               value="10000000"
-                               data-i18n-placeholder="input.jpy_placeholder"
-                               placeholder="e.g. 10000000"
-                               class="input-control [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
-                        <span class="input-unit" data-i18n="input.jpy_unit">JPY</span>
-                    </div>
-                </div>
-            </div>
-            <div class="profile-row">
-                <div id="profile-label" class="profile-label" data-i18n="profiles.label">
-                    Household
-                </div>
-                <div id="profile-options" class="language-switcher profile-switcher" role="radiogroup" aria-labelledby="profile-label">
-                    <button class="lang-btn profile-btn active" type="button" role="radio" aria-checked="true" data-profile-option="single">
-                        Single
-                    </button>
-                    <button class="lang-btn profile-btn" type="button" role="radio" aria-checked="false" data-profile-option="married_no_child">
-                        Married, no child
-                    </button>
-                    <button class="lang-btn profile-btn" type="button" role="radio" aria-checked="false" data-profile-option="married_one_child_age_3">
-                        Married, one child aged 3
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <section id="comparison-table" class="panel comparison-card">
-            <h2 class="comparison-title">Tax Comparison</h2>
-        </section>
-
-        <section class="results-grid">
-            <div class="country-result panel" id="tw-result">
-                <div class="result-header">
-                    <div class="title-with-action">
-                        <h2 class="section-title" data-i18n="results.taiwan_title">Taiwan Tax Calculation Results</h2>
-                        <button class="share-toggle" type="button" data-share-target="taiwan">
-                            Share
-                        </button>
-                    </div>
-                    <button class="details-toggle" type="button" data-detail-toggle="taiwan" aria-expanded="false">
-                        Show calculation details
-                    </button>
-                </div>
-                <div class="details text-sm text-gray-600 mb-6"></div>
-                <div class="chart-container">
-                    <canvas id="tw-chart"></canvas>
-                </div>
-            </div>
-            <div class="country-result panel" id="jp-result">
-                <div class="result-header">
-                    <div class="title-with-action">
-                        <h2 class="section-title" data-i18n="results.japan_title">Japan Tax Calculation Results</h2>
-                        <button class="share-toggle" type="button" data-share-target="japan">
-                            Share
-                        </button>
-                    </div>
-                    <button class="details-toggle" type="button" data-detail-toggle="japan" aria-expanded="false">
-                        Show calculation details
-                    </button>
-                </div>
-                <div class="details text-sm text-gray-600 mb-6"></div>
-                <div class="chart-container">
-                    <canvas id="jp-chart"></canvas>
-                </div>
-            </div>
-        </section>
-
-        <section id="data-sources" class="panel sources-panel">
-            <h2 class="section-title" data-i18n="sources.title">Sources</h2>
-            <p class="sources-note" data-i18n="sources.note">Uses 2025 income tax rules, FY2026 resident tax in Tokyo’s 23 wards and annualized April 2026 premiums in both countries. Assumes adult residents employed all year, no bonuses and employee-only premiums. A spouse is under 70, shares the household and has no income. Both Japanese tax bases deduct the estimated annual premiums. For filing, use actual payments for the tax year and individual circumstances.</p>
+        <section id="data-sources" class="panel" aria-labelledby="sources-title">
+            <h2 id="sources-title">Sources</h2>
+            <p class="sources-note">Uses 2025 income tax rules, FY2026 resident tax in Tokyo’s 23 wards and annualized April 2026 premiums in both countries. Assumes adult residents employed all year, no bonuses and employee-only premiums. A spouse is under 70, shares the household and has no income. Both Japanese tax bases deduct the estimated annual premiums. For filing, use actual payments for the tax year and individual circumstances.</p>
             <ul id="sources-list" class="sources-list"></ul>
         </section>
     </main>
-    <footer class="text-center p-4">
-        <a href="https://github.com/aszx87410/japan-taiwan-tax-compare" target="_blank" class="text-blue-500 hover:underline" data-i18n="footer.github">
-            GitHub Repository
-        </a>
+    <footer>
+        <a href="https://github.com/aszx87410/japan-taiwan-tax-compare" target="_blank" rel="noopener">GitHub Repository</a>
     </footer>
 
-    <div id="calculation-modal" class="modal-root" hidden>
-        <div class="modal-backdrop" data-modal-close></div>
-        <section class="modal-panel calculation-modal-panel" role="dialog" aria-modal="true" aria-labelledby="calculation-modal-title">
-            <div class="modal-header">
-                <h2 id="calculation-modal-title" class="modal-title"></h2>
-                <button class="modal-close" type="button" data-modal-close aria-label="Close">
-                    ×
-                </button>
-            </div>
-            <div class="modal-body"></div>
-        </section>
-    </div>
+    <dialog id="calculation-modal" class="dialog dialog-wide" closedby="any" aria-labelledby="calculation-modal-title">
+        <div class="dialog-header">
+            <h2 id="calculation-modal-title" class="dialog-title"></h2>
+            <form method="dialog">
+                <button class="dialog-close" aria-label="Close"><span aria-hidden="true">×</span></button>
+            </form>
+        </div>
+        <div class="dialog-body"></div>
+    </dialog>
 
-    <div id="bracket-modal" class="modal-root modal-root-nested" hidden>
-        <div class="modal-backdrop" data-modal-close></div>
-        <section class="modal-panel bracket-modal-panel" role="dialog" aria-modal="true" aria-labelledby="bracket-modal-title">
-            <div class="modal-header">
-                <h2 id="bracket-modal-title" class="modal-title"></h2>
-                <button class="modal-close" type="button" data-modal-close aria-label="Close">
-                    ×
-                </button>
-            </div>
-            <div class="modal-body"></div>
-        </section>
-    </div>
+    <dialog id="bracket-modal" class="dialog " closedby="any" aria-labelledby="bracket-modal-title">
+        <div class="dialog-header">
+            <h2 id="bracket-modal-title" class="dialog-title"></h2>
+            <form method="dialog">
+                <button class="dialog-close" aria-label="Close"><span aria-hidden="true">×</span></button>
+            </form>
+        </div>
+        <div class="dialog-body"></div>
+    </dialog>
 
-    <div id="share-modal" class="modal-root" hidden>
-        <div class="modal-backdrop" data-modal-close></div>
-        <section class="modal-panel share-modal-panel" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
-            <div class="modal-header">
-                <h2 id="share-modal-title" class="modal-title"></h2>
-                <button class="modal-close" type="button" data-modal-close aria-label="Close">
-                    ×
-                </button>
-            </div>
-            <div class="modal-body"></div>
-        </section>
-    </div>
-
-    <script>
-        window.APP_LOCALE = "en";
-    </script>
-    <script src="tax-rules.js"></script>
-    <script src="script.js"></script>
+    <dialog id="share-modal" class="dialog " closedby="any" aria-labelledby="share-modal-title">
+        <div class="dialog-header">
+            <h2 id="share-modal-title" class="dialog-title"></h2>
+            <form method="dialog">
+                <button class="dialog-close" aria-label="Close"><span aria-hidden="true">×</span></button>
+            </form>
+        </div>
+        <div class="dialog-body"></div>
+    </dialog>
 </body>
 </html>

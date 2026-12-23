@@ -7,16 +7,20 @@
     <meta name="description" content="台湾と日本の手取りを2025年分の所得税、東京の2026年度住民税、2026年4月分の保険料で比較します。">
     <meta name="keywords" content="台湾 日本 税務比較,日本 所得税,台湾 所得税,住民税,厚生年金,健康保険,労工保険,手取り計算">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    <meta name="theme-color" content="#f9fafb">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f141d" media="(prefers-color-scheme: dark)">
     <link rel="canonical" href="https://aszx87410.github.io/japan-taiwan-tax-compare/ja.html">
     <link rel="alternate" hreflang="zh-TW" href="https://aszx87410.github.io/japan-taiwan-tax-compare/">
     <link rel="alternate" hreflang="en" href="https://aszx87410.github.io/japan-taiwan-tax-compare/en.html">
     <link rel="alternate" hreflang="ja" href="https://aszx87410.github.io/japan-taiwan-tax-compare/ja.html">
     <link rel="alternate" hreflang="x-default" href="https://aszx87410.github.io/japan-taiwan-tax-compare/">
     <link rel="alternate" type="text/markdown" href="https://aszx87410.github.io/japan-taiwan-tax-compare/ja.md" title="台日税務比較計算機 Markdown サマリー">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="styles.css">
+    <link rel="preload" href="translations.json" as="fetch" crossorigin>
+    <link rel="preconnect" href="https://api.exchangerate-api.com" crossorigin>
+    <script src="tax-rules.js" defer></script>
+    <script src="script.js" defer></script>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="台日税務比較計算機">
     <meta property="og:title" content="台日税務比較計算機">
@@ -86,178 +90,142 @@
         }
     </script>
 </head>
-<body class="bg-gray-50 text-gray-900">
+<body>
     <main class="app-shell">
-        <h1 class="app-title" data-i18n="main.title">台日税務比較計算機</h1>
-        <p class="app-summary" data-i18n="meta.summary">台湾と日本の手取りを2025年分の所得税、東京の2026年度住民税、2026年4月分の保険料で比較します。 台湾の所得税、健康保険、労工保険、就業保険と、日本の所得税、復興特別所得税、東京都住民税、健康保険、子ども・子育て支援金、厚生年金、雇用保険を概算します。</p>
+        <header class="app-header">
+            <h1>台日税務比較計算機</h1>
+            <p class="app-summary">台湾と日本の手取りを2025年分の所得税、東京の2026年度住民税、2026年4月分の保険料で比較します。 台湾の所得税、健康保険、労工保険、就業保険と、日本の所得税、復興特別所得税、東京都住民税、健康保険、子ども・子育て支援金、厚生年金、雇用保険を概算します。</p>
+            <nav class="segmented" aria-label="Language">
+                <a class="segment" href="index.html" hreflang="zh-TW" lang="zh-TW" data-lang="zh-TW">中文</a>
+                <a class="segment" href="ja.html" hreflang="ja" lang="ja" data-lang="ja" aria-current="page">日本語</a>
+                <a class="segment" href="en.html" hreflang="en" lang="en" data-lang="en">English</a>
+            </nav>
+        </header>
 
-        <nav class="language-switcher-wrap" aria-label="Language selector">
-            <div class="language-switcher">
-                <a class="lang-btn" href="index.html" hreflang="zh-TW" data-lang="zh-TW">
-                    中文
-                </a>
-                <a class="lang-btn active" href="ja.html" hreflang="ja" data-lang="ja">
-                    日本語
-                </a>
-                <a class="lang-btn" href="en.html" hreflang="en" data-lang="en">
-                    English
-                </a>
+        <form id="income-form" class="panel input-panel" novalidate>
+            <div class="income-grid">
+                <div class="field">
+                    <label for="twd-income">台湾ドル年収（万元）：</label>
+                    <div class="input-wrap">
+                        <input type="text"
+                               inputmode="decimal"
+                               enterkeyhint="done"
+                               autocomplete="off"
+                               id="twd-income"
+                               name="twd-income"
+                               value="220.00"
+                               placeholder="台湾ドル金額を入力してください">
+                        <span class="input-unit" aria-hidden="true">万</span>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="jpy-income">日本円年収（万円）：</label>
+                    <div class="input-wrap">
+                        <input type="text"
+                               inputmode="decimal"
+                               enterkeyhint="done"
+                               autocomplete="off"
+                               id="jpy-income"
+                               name="jpy-income"
+                               value="1000"
+                               placeholder="日本円金額を入力してください">
+                        <span class="input-unit" aria-hidden="true">万</span>
+                    </div>
+                </div>
             </div>
-        </nav>
+            <p id="exchange-rate-display" class="exchange-rate">為替レート読み込み中...</p>
+            <fieldset id="profile-options" class="choice">
+                <legend>世帯条件</legend>
+                <div class="segmented">
+                    <label class="segment"><input type="radio" name="profile" value="single" data-profile-option="single" checked>独身</label>
+                    <label class="segment"><input type="radio" name="profile" value="married_no_child" data-profile-option="married_no_child">既婚、子どもなし</label>
+                    <label class="segment"><input type="radio" name="profile" value="married_one_child_age_3" data-profile-option="married_one_child_age_3">既婚、子ども1人（3歳）</label>
+                </div>
+            </fieldset>
+        </form>
 
-        <div class="exchange-rate">
-            <span id="exchange-rate-display" data-i18n="main.loading_rate">
-                為替レート読み込み中...
-            </span>
+        <section id="comparison-table" class="panel" aria-labelledby="comparison-title">
+            <div class="panel-header">
+                <div>
+                    <h2 id="comparison-title">税務比較</h2>
+                    <p id="comparison-subtitle" class="panel-subtitle"></p>
+                </div>
+                <div class="panel-actions">
+                    <button class="button" type="button" data-share-target="comparison" aria-haspopup="dialog">共有</button>
+                </div>
+            </div>
+            <fieldset class="choice">
+                <legend>比較通貨</legend>
+                <div class="segmented">
+                    <label class="segment"><input type="radio" name="comparison-currency" value="TWD" data-comparison-currency="TWD" checked>台湾ドル</label>
+                    <label class="segment"><input type="radio" name="comparison-currency" value="JPY" data-comparison-currency="JPY">日本円</label>
+                    <label class="segment"><input type="radio" name="comparison-currency" value="native" data-comparison-currency="native">換算なし</label>
+                </div>
+            </fieldset>
+            <div id="comparison-results"></div>
+        </section>
+
+        <div class="results-grid">
+            <section class="panel country-result" id="tw-result" aria-labelledby="tw-title">
+                <div class="panel-header">
+                    <h2 id="tw-title">台湾税務計算結果</h2>
+                    <div class="panel-actions">
+                        <button class="button" type="button" data-share-target="taiwan" aria-haspopup="dialog">共有</button>
+                        <button class="button" type="button" data-detail-toggle="taiwan" aria-haspopup="dialog">計算過程を表示</button>
+                    </div>
+                </div>
+                <div class="details"></div>
+            </section>
+            <section class="panel country-result" id="jp-result" aria-labelledby="jp-title">
+                <div class="panel-header">
+                    <h2 id="jp-title">日本税務計算結果</h2>
+                    <div class="panel-actions">
+                        <button class="button" type="button" data-share-target="japan" aria-haspopup="dialog">共有</button>
+                        <button class="button" type="button" data-detail-toggle="japan" aria-haspopup="dialog">計算過程を表示</button>
+                    </div>
+                </div>
+                <div class="details"></div>
+            </section>
         </div>
 
-        <section class="input-section panel">
-            <div class="income-grid">
-                <div class="input-group">
-                    <label for="twd-income" class="block text-sm font-medium text-gray-700 mb-2" data-i18n="input.twd_income">
-                        台湾ドル年収（万元）：
-                    </label>
-                    <div class="relative">
-                        <input type="text"
-                               inputmode="decimal"
-                               id="twd-income"
-                               value="220.00"
-                               data-i18n-placeholder="input.twd_placeholder"
-                               placeholder="台湾ドル金額を入力してください"
-                               class="input-control [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
-                        <span class="input-unit" data-i18n="input.twd_unit">万</span>
-                    </div>
-                </div>
-                <div class="input-group">
-                    <label for="jpy-income" class="block text-sm font-medium text-gray-700 mb-2" data-i18n="input.jpy_income">
-                        日本円年収（万円）：
-                    </label>
-                    <div class="relative">
-                        <input type="text"
-                               inputmode="decimal"
-                               id="jpy-income"
-                               value="1000"
-                               data-i18n-placeholder="input.jpy_placeholder"
-                               placeholder="日本円金額を入力してください"
-                               class="input-control [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
-                        <span class="input-unit" data-i18n="input.jpy_unit">万</span>
-                    </div>
-                </div>
-            </div>
-            <div class="profile-row">
-                <div id="profile-label" class="profile-label" data-i18n="profiles.label">
-                    世帯条件
-                </div>
-                <div id="profile-options" class="language-switcher profile-switcher" role="radiogroup" aria-labelledby="profile-label">
-                    <button class="lang-btn profile-btn active" type="button" role="radio" aria-checked="true" data-profile-option="single">
-                        独身
-                    </button>
-                    <button class="lang-btn profile-btn" type="button" role="radio" aria-checked="false" data-profile-option="married_no_child">
-                        既婚、子どもなし
-                    </button>
-                    <button class="lang-btn profile-btn" type="button" role="radio" aria-checked="false" data-profile-option="married_one_child_age_3">
-                        既婚、子ども1人（3歳）
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <section id="comparison-table" class="panel comparison-card">
-            <h2 class="comparison-title">税務比較</h2>
-        </section>
-
-        <section class="results-grid">
-            <div class="country-result panel" id="tw-result">
-                <div class="result-header">
-                    <div class="title-with-action">
-                        <h2 class="section-title" data-i18n="results.taiwan_title">台湾税務計算結果</h2>
-                        <button class="share-toggle" type="button" data-share-target="taiwan">
-                            共有
-                        </button>
-                    </div>
-                    <button class="details-toggle" type="button" data-detail-toggle="taiwan" aria-expanded="false">
-                        計算過程を表示
-                    </button>
-                </div>
-                <div class="details text-sm text-gray-600 mb-6"></div>
-                <div class="chart-container">
-                    <canvas id="tw-chart"></canvas>
-                </div>
-            </div>
-            <div class="country-result panel" id="jp-result">
-                <div class="result-header">
-                    <div class="title-with-action">
-                        <h2 class="section-title" data-i18n="results.japan_title">日本税務計算結果</h2>
-                        <button class="share-toggle" type="button" data-share-target="japan">
-                            共有
-                        </button>
-                    </div>
-                    <button class="details-toggle" type="button" data-detail-toggle="japan" aria-expanded="false">
-                        計算過程を表示
-                    </button>
-                </div>
-                <div class="details text-sm text-gray-600 mb-6"></div>
-                <div class="chart-container">
-                    <canvas id="jp-chart"></canvas>
-                </div>
-            </div>
-        </section>
-
-        <section id="data-sources" class="panel sources-panel">
-            <h2 class="section-title" data-i18n="sources.title">情報源</h2>
-            <p class="sources-note" data-i18n="sources.note">両国の2025年分の所得税、東京23区の2026年度住民税、両国の2026年4月分の保険料を年換算した比較です。成人の居住者で通年勤務、賞与なし、配偶者は70歳未満、同一生計で所得なし、本人分の保険料のみとします。日本の両税の社会保険料控除にもこの年換算額を使用します。申告時は対象年の実際の支払額と個別の条件を確認してください。</p>
+        <section id="data-sources" class="panel" aria-labelledby="sources-title">
+            <h2 id="sources-title">情報源</h2>
+            <p class="sources-note">両国の2025年分の所得税、東京23区の2026年度住民税、両国の2026年4月分の保険料を年換算した比較です。成人の居住者で通年勤務、賞与なし、配偶者は70歳未満、同一生計で所得なし、本人分の保険料のみとします。日本の両税の社会保険料控除にもこの年換算額を使用します。申告時は対象年の実際の支払額と個別の条件を確認してください。</p>
             <ul id="sources-list" class="sources-list"></ul>
         </section>
     </main>
-    <footer class="text-center p-4">
-        <a href="https://github.com/aszx87410/japan-taiwan-tax-compare" target="_blank" class="text-blue-500 hover:underline" data-i18n="footer.github">
-            GitHub リンク
-        </a>
+    <footer>
+        <a href="https://github.com/aszx87410/japan-taiwan-tax-compare" target="_blank" rel="noopener">GitHub リンク</a>
     </footer>
 
-    <div id="calculation-modal" class="modal-root" hidden>
-        <div class="modal-backdrop" data-modal-close></div>
-        <section class="modal-panel calculation-modal-panel" role="dialog" aria-modal="true" aria-labelledby="calculation-modal-title">
-            <div class="modal-header">
-                <h2 id="calculation-modal-title" class="modal-title"></h2>
-                <button class="modal-close" type="button" data-modal-close aria-label="閉じる">
-                    ×
-                </button>
-            </div>
-            <div class="modal-body"></div>
-        </section>
-    </div>
+    <dialog id="calculation-modal" class="dialog dialog-wide" closedby="any" aria-labelledby="calculation-modal-title">
+        <div class="dialog-header">
+            <h2 id="calculation-modal-title" class="dialog-title"></h2>
+            <form method="dialog">
+                <button class="dialog-close" aria-label="閉じる"><span aria-hidden="true">×</span></button>
+            </form>
+        </div>
+        <div class="dialog-body"></div>
+    </dialog>
 
-    <div id="bracket-modal" class="modal-root modal-root-nested" hidden>
-        <div class="modal-backdrop" data-modal-close></div>
-        <section class="modal-panel bracket-modal-panel" role="dialog" aria-modal="true" aria-labelledby="bracket-modal-title">
-            <div class="modal-header">
-                <h2 id="bracket-modal-title" class="modal-title"></h2>
-                <button class="modal-close" type="button" data-modal-close aria-label="閉じる">
-                    ×
-                </button>
-            </div>
-            <div class="modal-body"></div>
-        </section>
-    </div>
+    <dialog id="bracket-modal" class="dialog " closedby="any" aria-labelledby="bracket-modal-title">
+        <div class="dialog-header">
+            <h2 id="bracket-modal-title" class="dialog-title"></h2>
+            <form method="dialog">
+                <button class="dialog-close" aria-label="閉じる"><span aria-hidden="true">×</span></button>
+            </form>
+        </div>
+        <div class="dialog-body"></div>
+    </dialog>
 
-    <div id="share-modal" class="modal-root" hidden>
-        <div class="modal-backdrop" data-modal-close></div>
-        <section class="modal-panel share-modal-panel" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
-            <div class="modal-header">
-                <h2 id="share-modal-title" class="modal-title"></h2>
-                <button class="modal-close" type="button" data-modal-close aria-label="閉じる">
-                    ×
-                </button>
-            </div>
-            <div class="modal-body"></div>
-        </section>
-    </div>
-
-    <script>
-        window.APP_LOCALE = "ja";
-    </script>
-    <script src="tax-rules.js"></script>
-    <script src="script.js"></script>
+    <dialog id="share-modal" class="dialog " closedby="any" aria-labelledby="share-modal-title">
+        <div class="dialog-header">
+            <h2 id="share-modal-title" class="dialog-title"></h2>
+            <form method="dialog">
+                <button class="dialog-close" aria-label="閉じる"><span aria-hidden="true">×</span></button>
+            </form>
+        </div>
+        <div class="dialog-body"></div>
+    </dialog>
 </body>
 </html>
